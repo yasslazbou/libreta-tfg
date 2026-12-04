@@ -894,6 +894,48 @@
     .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
     td.c, th.c { text-align: center; }
 
+    /* =========================================================
+       MENÚ FIJO
+       ========================================================= */
+    .topbar .wrap { gap: 10px; }
+    .brand { flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site-nav { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .site-nav a, .more-btn {
+      padding: 6px 9px; border-radius: 999px; border: 0; background: none;
+      font: inherit; font-size: 0.84rem; color: var(--text-muted); text-decoration: none; white-space: nowrap; cursor: pointer;
+    }
+    .site-nav a:hover, .more-btn:hover { color: var(--text); background: var(--accent-soft); }
+    .site-nav a.active, .more-btn.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .more { position: relative; }
+    .more-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; padding: 6px; z-index: 70;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.55);
+    }
+    .more.open .more-menu { display: flex; flex-direction: column; gap: 2px; }
+    .more-menu a { border-radius: 8px; }
+    .nav-toggle {
+      display: none; margin-left: auto; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    }
+    .theme-btn { flex-shrink: 0; padding: 7px 9px; }
+    @media (max-width: 1100px) {
+      .nav-toggle { display: inline-flex; }
+      .site-nav {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 16px 16px;
+        background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 16px 30px -18px rgba(0,0,0,0.6);
+      }
+      .site-nav.open { display: flex; }
+      .site-nav a { padding: 10px 14px; font-size: 0.98rem; }
+      .more-btn { display: none; }
+      .more-menu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; margin-top: 6px; }
+    }
+
     .colab-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
       margin: 24px 0 8px; padding: 16px 20px;
@@ -940,14 +982,19 @@
 
   <header class="topbar">
     <div class="wrap">
-      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
-      <div class="top-right">
-        <a href="index.html#secciones" class="home-link">← Inicio</a>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-          <span id="themeLabel">Modo claro</span>
-        </button>
-      </div>
+      <a href="index.html" class="brand">TFG <span>·</span> EEG</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">☰ Menú</button>
+      <nav class="site-nav" id="siteNav" aria-label="Secciones de la web">
+        <a href="index.html">Inicio</a><a href="fundamentos.html">Fundamentos</a><a href="trabajos.html">Trabajos parecidos</a><a href="datos.html">Datos y red</a><a href="sensores.html">Sensores</a><a href="experimentos.html">Experimentos</a><a href="resultados.html">Resultados</a><a href="decisiones.html">Decisiones</a><a href="codigo.html" class="active" aria-current="page">Código</a>
+        <div class="more">
+          <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-haspopup="true">Más ▾</button>
+          <div class="more-menu" id="moreMenu"><a href="glosario.html">Glosario</a><a href="bibliografia.html">Bibliografía</a></div>
+        </div>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel" class="sr-only">Modo claro</span>
+      </button>
     </div>
   </header>
 
@@ -981,7 +1028,7 @@
   <li><strong>Celdas 19, 20 y 21</strong> <span class="muted">Estadística, a partir de los CSV guardados en Drive.</span></li>
 </ol>
 <p class="muted">Si Colab cierra la sesión, se pierde lo que hay en memoria, pero no lo guardado en Drive: basta con volver a ejecutar las celdas 1, 2 y 3 y seguir por donde se iba. Las celdas de entrenamiento tardan bastante incluso con GPU.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Celda</dt><dd>Cada recuadro de código del cuaderno. Aquí se numeran del 1 al 21 en el orden en que aparecen en Colab.</dd><dt>GPU</dt><dd>Procesador que hace muchas operaciones a la vez; acelera mucho el entrenamiento de la red.</dd></dl></div></details></section><section class="f-section" id="preparar"><h2><span class="n">1</span>1. Preparar los datos</h2>
+</section><section class="f-section" id="preparar"><h2><span class="n">1</span>1. Preparar los datos</h2>
 <div class="cell" id="celda-1">
   <div class="cell-head"><span class="cell-n">Celda 1</span><h3>Instalar MNE</h3></div>
   <dl class="cell-meta">
@@ -1804,11 +1851,11 @@ for A, B, pregunta in comparaciones:
   </div>
 </div></section>
 
-<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="resultados.html"><small>← Anterior</small><span>Resultados</span></a><a class="next" href="decisiones.html"><small>Siguiente →</small><span>Decisiones y preguntas</span></a></nav>
+<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="decisiones.html"><small>← Anterior</small><span>Decisiones</span></a><a class="next" href="glosario.html"><small>Siguiente →</small><span>Glosario</span></a></nav>
   </main>
 
   <footer>
-    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="glosario.html">Glosario</a> · <a href="bibliografia.html">Bibliografía</a></div>
   </footer>
 
   <script>
@@ -1830,6 +1877,23 @@ for A, B, pregunta in comparaciones:
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         apply(next);
         try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    (function () {
+      var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+      var m = document.querySelector('.more'), b = document.getElementById('moreBtn');
+      t.addEventListener('click', function () {
+        var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (!m.contains(e.target)) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { m.classList.remove('open'); n.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); }
       });
     })();
 

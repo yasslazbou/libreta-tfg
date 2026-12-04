@@ -893,6 +893,48 @@
     /* Notas de tabla */
     .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
     td.c, th.c { text-align: center; }
+
+    /* =========================================================
+       MENÚ FIJO
+       ========================================================= */
+    .topbar .wrap { gap: 10px; }
+    .brand { flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site-nav { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .site-nav a, .more-btn {
+      padding: 6px 9px; border-radius: 999px; border: 0; background: none;
+      font: inherit; font-size: 0.84rem; color: var(--text-muted); text-decoration: none; white-space: nowrap; cursor: pointer;
+    }
+    .site-nav a:hover, .more-btn:hover { color: var(--text); background: var(--accent-soft); }
+    .site-nav a.active, .more-btn.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .more { position: relative; }
+    .more-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; padding: 6px; z-index: 70;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.55);
+    }
+    .more.open .more-menu { display: flex; flex-direction: column; gap: 2px; }
+    .more-menu a { border-radius: 8px; }
+    .nav-toggle {
+      display: none; margin-left: auto; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    }
+    .theme-btn { flex-shrink: 0; padding: 7px 9px; }
+    @media (max-width: 1100px) {
+      .nav-toggle { display: inline-flex; }
+      .site-nav {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 16px 16px;
+        background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 16px 30px -18px rgba(0,0,0,0.6);
+      }
+      .site-nav.open { display: flex; }
+      .site-nav a { padding: 10px 14px; font-size: 0.98rem; }
+      .more-btn { display: none; }
+      .more-menu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; margin-top: 6px; }
+    }
   </style>
 </head>
 
@@ -900,14 +942,19 @@
 
   <header class="topbar">
     <div class="wrap">
-      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
-      <div class="top-right">
-        <a href="index.html#secciones" class="home-link">← Inicio</a>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-          <span id="themeLabel">Modo claro</span>
-        </button>
-      </div>
+      <a href="index.html" class="brand">TFG <span>·</span> EEG</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">☰ Menú</button>
+      <nav class="site-nav" id="siteNav" aria-label="Secciones de la web">
+        <a href="index.html">Inicio</a><a href="fundamentos.html">Fundamentos</a><a href="trabajos.html">Trabajos parecidos</a><a href="datos.html">Datos y red</a><a href="sensores.html">Sensores</a><a href="experimentos.html" class="active" aria-current="page">Experimentos</a><a href="resultados.html">Resultados</a><a href="decisiones.html">Decisiones</a><a href="codigo.html">Código</a>
+        <div class="more">
+          <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-haspopup="true">Más ▾</button>
+          <div class="more-menu" id="moreMenu"><a href="glosario.html">Glosario</a><a href="bibliografia.html">Bibliografía</a></div>
+        </div>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel" class="sr-only">Modo claro</span>
+      </button>
     </div>
   </header>
 
@@ -920,7 +967,15 @@
   </div>
 
   <main class="wrap narrow page">
-<section class="f-section" id="pliegues"><h2><span class="n">1</span>Validación cruzada de 4 pliegues por personas</h2>
+<section class="f-section" id="vision"><h2><span class="n">1</span>Visión general</h2>
+<ol class="flow">
+  <li><strong>Datos públicos</strong> <span class="muted">Grabaciones de EEG de PhysioNet, con 64 sensores, de personas que imaginaban mover una mano.</span></li>
+  <li><strong>Red EEGNet</strong> <span class="muted">Aprende a distinguir la mano izquierda de la derecha.</span></li>
+  <li><strong>Ordenar los sensores</strong> <span class="muted">Según lo bien que distinguen izquierda y derecha (criterio de Fisher en las bandas mu y beta).</span></li>
+  <li><strong>Construir gorros reducidos</strong> <span class="muted">De 8, 16 y 32 sensores, siguiendo ese orden.</span></li>
+  <li><strong>Comparar cuatro formas de usarlos</strong> <span class="muted">Distintas maneras de trabajar con un gorro al que le faltan sensores: <a href="#condiciones">condiciones</a>.</span></li>
+</ol>
+</section><section class="f-section" id="pliegues"><h2><span class="n">2</span>Validación cruzada de 4 pliegues por personas</h2>
 <p>Las 105 personas se reparten en 4 grupos de <strong>27, 26, 26 y 26 personas</strong> (semilla 0). Ninguna persona aparece a la vez en entrenamiento y en examen.</p>
 <p>En cada pliegue:</p>
 <ol class="flow">
@@ -928,13 +983,13 @@
   <li><strong>16 personas de validación</strong> <span class="muted">Para la parada temprana.</span></li>
   <li><strong>El resto, para entrenar</strong> <span class="muted">y para calcular el ranking de sensores.</span></li>
 </ol>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Validación cruzada</dt><dd>Se repite el experimento varias veces, cambiando qué grupo hace de examen, hasta que todos lo han sido una vez.</dd><dt>Por personas</dt><dd>Se separa por personas y no por intentos: así se evalúa siempre con gente que la red no ha visto, como pasaría con un gorro comprado en una tienda.</dd><dt>Semilla</dt><dd>Un número que fija el reparto al azar para que se pueda repetir exactamente igual.</dd></dl></div></details></section><section class="f-section" id="condiciones"><h2><span class="n">2</span>Condiciones</h2>
+</section><section class="f-section" id="condiciones"><h2><span class="n">3</span>Condiciones</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Condición</th><th>Qué es</th><th>Estado</th></tr></thead>
   <tbody><tr><td><strong>(a)</strong></td><td>64 sensores. Referencia.</td><td><span class="badge ok">Hecho</span></td></tr><tr><td><strong>(b)</strong></td><td>Gorro reducido, rellenando con ceros los sensores que faltan. Se hará con el ranking simétrico sin ojos.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(c)</strong></td><td>Gorro reducido, reconstruyendo los que faltan por interpolación esférica. Se hará con el ranking simétrico sin ojos.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(d)</strong></td><td>Red entrenada solo con los sensores del gorro.</td><td><span class="badge ok">Hecho</span></td></tr><tr><td><strong>Variante</strong></td><td>Probar modelos de 64 sensores con sensores ausentes, sin reentrenar.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr></tbody>
 </table></div>
 <p class="t-note">En cada condición se entrena su propio modelo.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Rellenar con ceros</dt><dd>La red sigue recibiendo 64 canales, pero los que no están en el gorro van vacíos.</dd><dt>Interpolación esférica</dt><dd>Estimar la señal de un sensor que falta a partir de los que tiene alrededor, teniendo en cuenta la forma curva de la cabeza.</dd></dl></div></details></section><section class="f-section" id="controles"><h2><span class="n">3</span>Controles de movimientos oculares</h2>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Rellenar con ceros</dt><dd>La red sigue recibiendo 64 canales, pero los que no están en el gorro van vacíos.</dd></dl></div></details></section><section class="f-section" id="controles"><h2><span class="n">4</span>Controles de movimientos oculares</h2>
 <p>En el conjunto de datos, el objetivo aparece a un lado de la pantalla y la persona puede mirar hacia él. Estos dos controles miden cuánto influye eso:</p>
 <div class="table-wrap"><table>
   <thead><tr><th>Control</th><th>Qué es</th><th>Estado</th></tr></thead>
@@ -944,12 +999,12 @@
   </tbody>
 </table></div>
 <div class="box aviso"><p style="margin:0"><strong>Propuesta · pendiente de confirmar con el director:</strong> mantener la ventana de 0 a 2 s, porque la ventana desplazada no elimina el efecto ocular y empeora el acierto. El efecto de los ojos se controla excluyendo sus sensores del ranking. Ver <a href="decisiones.html#decisiones">Decisiones</a>.</p></div>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Ventana</dt><dd>El trozo de señal que se analiza, contado desde que aparece la orden.</dd><dt>Por qué solo los frontales</dt><dd>Están cerca de los ojos y lejos de la zona motora. Si con ellos solos se acierta, es que los ojos aportan información.</dd></dl></div></details></section><section class="f-section" id="estadistica"><h2><span class="n">4</span>Estadística</h2>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Por qué solo los frontales</dt><dd>Están cerca de los ojos y lejos de la zona motora. Si con ellos solos se acierta, es que los ojos aportan información.</dd></dl></div></details></section><section class="f-section" id="estadistica"><h2><span class="n">5</span>Estadística</h2>
 <ul class="points">
   <li>Se calcula el <strong>acierto por persona</strong>.</li>
   <li>Las condiciones se comparan con el <strong>test de Wilcoxon pareado</strong> (105 personas), con <strong>corrección de Holm</strong>.</li>
 </ul>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Test de Wilcoxon pareado</dt><dd>Compara dos condiciones usando a las mismas personas: para cada una mira si acierta más con una condición o con la otra, y comprueba si la diferencia puede deberse al azar.</dd><dt>Corrección de Holm</dt><dd>Cuando se hacen muchas comparaciones, aumenta la probabilidad de encontrar alguna diferencia por casualidad. Esta corrección lo compensa.</dd></dl></div></details></section><section class="f-section" id="estado"><h2><span class="n">5</span>Estado</h2>
+</section><section class="f-section" id="estado"><h2><span class="n">6</span>Estado</h2>
 <div class="kv">
   <div><b>Hecho</b>(a), (d) con ranking normal y con ranking simétrico sin ojos, C1, C2 y estadística por persona.</div>
   <div><b>Pendiente</b> <span class="tag-pend">[PENDIENTE]</span><br>Reentrenar (a) guardando el acierto por persona; condiciones (b) y (c); curva con más tamaños de gorro (4, 6, 8, 10, 12, 16, 24 y 32).</div>
@@ -957,11 +1012,11 @@
 <p class="muted">Los resultados están en <a href="resultados.html">Resultados</a>.</p>
 </section>
 
-<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="sensores.html"><small>← Anterior</small><span>Selección de sensores</span></a><a class="next" href="resultados.html"><small>Siguiente →</small><span>Resultados</span></a></nav>
+<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="sensores.html"><small>← Anterior</small><span>Sensores</span></a><a class="next" href="resultados.html"><small>Siguiente →</small><span>Resultados</span></a></nav>
   </main>
 
   <footer>
-    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="glosario.html">Glosario</a> · <a href="bibliografia.html">Bibliografía</a></div>
   </footer>
 
   <script>
@@ -983,6 +1038,23 @@
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         apply(next);
         try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    (function () {
+      var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+      var m = document.querySelector('.more'), b = document.getElementById('moreBtn');
+      t.addEventListener('click', function () {
+        var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (!m.contains(e.target)) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { m.classList.remove('open'); n.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); }
       });
     })();
 

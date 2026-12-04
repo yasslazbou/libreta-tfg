@@ -690,6 +690,75 @@
     @media (prefers-reduced-motion: reduce) {
       .brand, .sparkle, .head-card, .f-oneliner, .box.defense { animation: none !important; }
     }
+
+    /* =========================================================
+       MENÚ FIJO
+       ========================================================= */
+    .topbar .wrap { gap: 10px; }
+    .brand { flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site-nav { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .site-nav a, .more-btn {
+      padding: 6px 9px; border-radius: 999px; border: 0; background: none;
+      font: inherit; font-size: 0.84rem; color: var(--text-muted); text-decoration: none; white-space: nowrap; cursor: pointer;
+    }
+    .site-nav a:hover, .more-btn:hover { color: var(--text); background: var(--accent-soft); }
+    .site-nav a.active, .more-btn.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .more { position: relative; }
+    .more-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; padding: 6px; z-index: 70;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.55);
+    }
+    .more.open .more-menu { display: flex; flex-direction: column; gap: 2px; }
+    .more-menu a { border-radius: 8px; }
+    .nav-toggle {
+      display: none; margin-left: auto; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    }
+    .theme-btn { flex-shrink: 0; padding: 7px 9px; }
+    @media (max-width: 1100px) {
+      .nav-toggle { display: inline-flex; }
+      .site-nav {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 16px 16px;
+        background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 16px 30px -18px rgba(0,0,0,0.6);
+      }
+      .site-nav.open { display: flex; }
+      .site-nav a { padding: 10px 14px; font-size: 0.98rem; }
+      .more-btn { display: none; }
+      .more-menu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; margin-top: 6px; }
+    }
+    /* Navegación entre secciones */
+    .pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 56px 0 72px;
+    }
+    .pager a {
+      display: block;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .pager a:hover {
+      border-color: transparent;
+      background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--holo) border-box;
+    }
+    .pager small { display: block; font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .pager .next { text-align: right; grid-column: 2; }
+    .pager span { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.05rem; }
+
+    /* Notas de tabla */
+    .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
+    td.c, th.c { text-align: center; }
   </style>
 </head>
 
@@ -697,14 +766,19 @@
 
   <header class="topbar">
     <div class="wrap">
-      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
-      <div class="top-right">
-        <a href="index.html" class="home-link">← Inicio</a>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-          <span id="themeLabel">Modo claro</span>
-        </button>
-      </div>
+      <a href="index.html" class="brand">TFG <span>·</span> EEG</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">☰ Menú</button>
+      <nav class="site-nav" id="siteNav" aria-label="Secciones de la web">
+        <a href="index.html">Inicio</a><a href="fundamentos.html">Fundamentos</a><a href="trabajos.html" class="active" aria-current="page">Trabajos parecidos</a><a href="datos.html">Datos y red</a><a href="sensores.html">Sensores</a><a href="experimentos.html">Experimentos</a><a href="resultados.html">Resultados</a><a href="decisiones.html">Decisiones</a><a href="codigo.html">Código</a>
+        <div class="more">
+          <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-haspopup="true">Más ▾</button>
+          <div class="more-menu" id="moreMenu"><a href="glosario.html">Glosario</a><a href="bibliografia.html">Bibliografía</a></div>
+        </div>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel" class="sr-only">Modo claro</span>
+      </button>
     </div>
   </header>
 
@@ -729,6 +803,7 @@
       </div>
 
       <div class="cards" id="cards"></div>
+      <div class="narrow" style="margin:0 auto"><nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="fundamentos.html"><small>← Anterior</small><span>Fundamentos</span></a><a class="next" href="datos.html"><small>Siguiente →</small><span>Datos y red</span></a></nav></div>
     </div>
   </main>
 
@@ -738,7 +813,7 @@
   </main>
 
   <footer>
-    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · UPCT · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · UPCT · Curso 2026-2027 · <a href="glosario.html">Glosario</a> · <a href="bibliografia.html">Bibliografía</a></div>
   </footer>
 
 
@@ -1264,7 +1339,9 @@
     }
     function autoria(t) { return esc(t.autores) + (t.anio ? ', ' + t.anio : ''); }
 
+    // Las explicaciones básicas se han quitado de las fichas (los términos están en el Glosario).
     function explica(items) {
+      return '';
       if (!items || !items.length) return '';
       return '<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl>' +
         items.map(function (i) { return '<dt>' + esc(i.t) + '</dt><dd>' + esc(i.d) + '</dd>'; }).join('') +
@@ -1558,6 +1635,23 @@
     pintarChips();
     pintarTarjetas();
     router();
+
+    (function () {
+      var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+      var m = document.querySelector('.more'), b = document.getElementById('moreBtn');
+      t.addEventListener('click', function () {
+        var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (!m.contains(e.target)) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { m.classList.remove('open'); n.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); }
+      });
+    })();
   </script>
 </body>
 </html>

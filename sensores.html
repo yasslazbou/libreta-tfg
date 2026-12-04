@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Selección de sensores · TFG EEG wearable</title>
+  <title>Sensores · TFG EEG wearable</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -893,6 +893,48 @@
     /* Notas de tabla */
     .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
     td.c, th.c { text-align: center; }
+
+    /* =========================================================
+       MENÚ FIJO
+       ========================================================= */
+    .topbar .wrap { gap: 10px; }
+    .brand { flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site-nav { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .site-nav a, .more-btn {
+      padding: 6px 9px; border-radius: 999px; border: 0; background: none;
+      font: inherit; font-size: 0.84rem; color: var(--text-muted); text-decoration: none; white-space: nowrap; cursor: pointer;
+    }
+    .site-nav a:hover, .more-btn:hover { color: var(--text); background: var(--accent-soft); }
+    .site-nav a.active, .more-btn.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .more { position: relative; }
+    .more-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; padding: 6px; z-index: 70;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.55);
+    }
+    .more.open .more-menu { display: flex; flex-direction: column; gap: 2px; }
+    .more-menu a { border-radius: 8px; }
+    .nav-toggle {
+      display: none; margin-left: auto; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    }
+    .theme-btn { flex-shrink: 0; padding: 7px 9px; }
+    @media (max-width: 1100px) {
+      .nav-toggle { display: inline-flex; }
+      .site-nav {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 16px 16px;
+        background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 16px 30px -18px rgba(0,0,0,0.6);
+      }
+      .site-nav.open { display: flex; }
+      .site-nav a { padding: 10px 14px; font-size: 0.98rem; }
+      .more-btn { display: none; }
+      .more-menu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; margin-top: 6px; }
+    }
   </style>
 </head>
 
@@ -900,21 +942,26 @@
 
   <header class="topbar">
     <div class="wrap">
-      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
-      <div class="top-right">
-        <a href="index.html#secciones" class="home-link">← Inicio</a>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-          <span id="themeLabel">Modo claro</span>
-        </button>
-      </div>
+      <a href="index.html" class="brand">TFG <span>·</span> EEG</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">☰ Menú</button>
+      <nav class="site-nav" id="siteNav" aria-label="Secciones de la web">
+        <a href="index.html">Inicio</a><a href="fundamentos.html">Fundamentos</a><a href="trabajos.html">Trabajos parecidos</a><a href="datos.html">Datos y red</a><a href="sensores.html" class="active" aria-current="page">Sensores</a><a href="experimentos.html">Experimentos</a><a href="resultados.html">Resultados</a><a href="decisiones.html">Decisiones</a><a href="codigo.html">Código</a>
+        <div class="more">
+          <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-haspopup="true">Más ▾</button>
+          <div class="more-menu" id="moreMenu"><a href="glosario.html">Glosario</a><a href="bibliografia.html">Bibliografía</a></div>
+        </div>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel" class="sr-only">Modo claro</span>
+      </button>
     </div>
   </header>
 
   <div class="page-head">
     <div class="wrap narrow">
-      <p class="eyebrow">Método</p>
-      <h1>Selección de sensores</h1>
+      <p class="eyebrow">Selección de sensores</p>
+      <h1>Sensores</h1>
       <p class="lead">Cómo se ordenan los sensores y cómo se eligen los que forman cada gorro.</p>
     </div>
   </div>
@@ -922,18 +969,18 @@
   <main class="wrap narrow page">
 <section class="f-section" id="potencia"><h2><span class="n">1</span>Potencia por sensor</h2>
 <p>Para cada persona se calcula, en cada sensor, la potencia en las bandas <strong>mu (8-13 Hz)</strong> y <strong>beta (13-30 Hz)</strong>, en escala logarítmica y con el método de Welch.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Método de Welch</dt><dd>Una forma estándar de estimar cuánta energía tiene una señal en cada frecuencia. Divide la señal en trozos, analiza cada uno y promedia.</dd><dt>Escala logarítmica</dt><dd>Se trabaja con el logaritmo de la potencia, que hace los valores más comparables entre sensores y personas.</dd></dl></div></details></section><section class="f-section" id="fisher"><h2><span class="n">2</span>Puntuación de Fisher</h2>
+</section><section class="f-section" id="fisher"><h2><span class="n">2</span>Puntuación de Fisher</h2>
 <p>Para cada sensor se calcula una puntuación de Fisher: la separación entre las dos clases dividida por la dispersión dentro de cada clase.</p>
 <ol class="flow">
   <li><strong>Se calcula por persona.</strong></li>
   <li><strong>Se promedia</strong> entre las personas.</li>
   <li><strong>Se suman</strong> las puntuaciones de mu y de beta.</li>
 </ol>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Separación entre clases</dt><dd>Lo distinta que es, de media, la potencia cuando se imagina la mano izquierda frente a la derecha.</dd><dt>Dispersión dentro de cada clase</dt><dd>Lo mucho que varía la potencia entre intentos de la misma mano. Si varía mucho, es más difícil separar las clases.</dd></dl></div></details></section><section class="f-section" id="fuga"><h2><span class="n">3</span>Sin fuga de datos</h2>
+</section><section class="f-section" id="fuga"><h2><span class="n">3</span>Sin fuga de datos</h2>
 <div class="box defense">
   <p style="margin:0">El ranking se calcula <strong>solo con las personas de entrenamiento</strong> de cada pliegue, nunca con las de examen.</p>
 </div>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Fuga de datos</dt><dd>Cuando información del examen se cuela en alguna decisión del entrenamiento. Haría que los resultados parecieran mejores de lo que son.</dd><dt>Pliegue</dt><dd>Cada una de las rondas de la validación cruzada. Está explicado en <a href="experimentos.html#pliegues">Experimentos</a>.</dd></dl></div></details></section><section class="f-section" id="estabilidad"><h2><span class="n">4</span>Ranking por pliegue</h2>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Fuga de datos</dt><dd>Cuando información del examen se cuela en alguna decisión del entrenamiento. Haría que los resultados parecieran mejores de lo que son.</dd></dl></div></details></section><section class="f-section" id="estabilidad"><h2><span class="n">4</span>Ranking por pliegue</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Pliegue</th><th>Los 10 mejores sensores (ranking sensor a sensor)</th></tr></thead>
   <tbody><tr><td><strong>1</strong></td><td>C4, CP4, CP6, C6, C2, CP2, FC4, P4, P6, TP8</td></tr><tr><td><strong>2</strong></td><td>CP4, C4, CP6, P6, PO8, C6, PO4, P8, P4, TP8</td></tr><tr><td><strong>3</strong></td><td>C4, CP4, CP6, P4, P6, CP3, C6, PO8, PO4, CP5</td></tr><tr><td><strong>4</strong></td><td>CP4, C4, CP6, PO8, P6, C6, P4, PO4, P3, P8</td></tr></tbody>
@@ -943,7 +990,7 @@
   <li><strong>Domina el hemisferio derecho:</strong> la zona motora derecha (C4, CP4) destaca más que la izquierda (C3, CP3) en todos los pliegues.</li>
   <li><strong>Aparecen sensores posteriores</strong> (PO8, PO4, P8) en los pliegues 2, 3 y 4. Una posible explicación es la respuesta visual a la orden, que aparece a un lado de la pantalla; por eso se añadieron los <a href="experimentos.html#controles">controles C1 y C2</a>.</li>
 </ul>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Cómo leer los nombres</dt><dd>La letra indica la zona (C central, CP centro-parietal, P parietal, PO parieto-occipital, FC fronto-central, TP temporo-parietal) y el número, el lado (impar izquierda, par derecha, z centro).</dd></dl></div></details></section><section class="f-section" id="simetria"><h2><span class="n">5</span>Problema 1: un gorro en un solo lado</h2>
+</section><section class="f-section" id="simetria"><h2><span class="n">5</span>Problema 1: un gorro en un solo lado</h2>
 <div class="ps">
   <div class="prob"><b>Problema detectado</b><p>El ranking sensor a sensor dejaba el gorro de 8 entero en el hemisferio derecho.</p></div>
   <div class="sol"><b>Propuesta · pendiente de confirmar con el director</b><p>Elegir por <strong>parejas simétricas</strong>, ordenadas por la posición media de los dos sensores en el ranking. Los sensores de la línea media (z) cuentan solos.</p></div>
@@ -967,11 +1014,11 @@
 </figure>
 </section>
 
-<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="red.html"><small>← Anterior</small><span>La red: EEGNet</span></a><a class="next" href="experimentos.html"><small>Siguiente →</small><span>Experimentos</span></a></nav>
+<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="datos.html"><small>← Anterior</small><span>Datos y red</span></a><a class="next" href="experimentos.html"><small>Siguiente →</small><span>Experimentos</span></a></nav>
   </main>
 
   <footer>
-    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="glosario.html">Glosario</a> · <a href="bibliografia.html">Bibliografía</a></div>
   </footer>
 
   <script>
@@ -993,6 +1040,23 @@
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         apply(next);
         try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    (function () {
+      var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+      var m = document.querySelector('.more'), b = document.getElementById('moreBtn');
+      t.addEventListener('click', function () {
+        var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (!m.contains(e.target)) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { m.classList.remove('open'); n.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); }
       });
     })();
 

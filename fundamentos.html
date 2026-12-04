@@ -893,6 +893,48 @@
     /* Notas de tabla */
     .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
     td.c, th.c { text-align: center; }
+
+    /* =========================================================
+       MENÚ FIJO
+       ========================================================= */
+    .topbar .wrap { gap: 10px; }
+    .brand { flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site-nav { flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .site-nav a, .more-btn {
+      padding: 6px 9px; border-radius: 999px; border: 0; background: none;
+      font: inherit; font-size: 0.84rem; color: var(--text-muted); text-decoration: none; white-space: nowrap; cursor: pointer;
+    }
+    .site-nav a:hover, .more-btn:hover { color: var(--text); background: var(--accent-soft); }
+    .site-nav a.active, .more-btn.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .more { position: relative; }
+    .more-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; padding: 6px; z-index: 70;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.55);
+    }
+    .more.open .more-menu { display: flex; flex-direction: column; gap: 2px; }
+    .more-menu a { border-radius: 8px; }
+    .nav-toggle {
+      display: none; margin-left: auto; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    }
+    .theme-btn { flex-shrink: 0; padding: 7px 9px; }
+    @media (max-width: 1100px) {
+      .nav-toggle { display: inline-flex; }
+      .site-nav {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 16px 16px;
+        background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: 0 16px 30px -18px rgba(0,0,0,0.6);
+      }
+      .site-nav.open { display: flex; }
+      .site-nav a { padding: 10px 14px; font-size: 0.98rem; }
+      .more-btn { display: none; }
+      .more-menu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; margin-top: 6px; }
+    }
   </style>
 </head>
 
@@ -900,14 +942,19 @@
 
   <header class="topbar">
     <div class="wrap">
-      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
-      <div class="top-right">
-        <a href="index.html#secciones" class="home-link">← Inicio</a>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-          <span id="themeLabel">Modo claro</span>
-        </button>
-      </div>
+      <a href="index.html" class="brand">TFG <span>·</span> EEG</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">☰ Menú</button>
+      <nav class="site-nav" id="siteNav" aria-label="Secciones de la web">
+        <a href="index.html">Inicio</a><a href="fundamentos.html" class="active" aria-current="page">Fundamentos</a><a href="trabajos.html">Trabajos parecidos</a><a href="datos.html">Datos y red</a><a href="sensores.html">Sensores</a><a href="experimentos.html">Experimentos</a><a href="resultados.html">Resultados</a><a href="decisiones.html">Decisiones</a><a href="codigo.html">Código</a>
+        <div class="more">
+          <button class="more-btn" id="moreBtn" type="button" aria-expanded="false" aria-haspopup="true">Más ▾</button>
+          <div class="more-menu" id="moreMenu"><a href="glosario.html">Glosario</a><a href="bibliografia.html">Bibliografía</a></div>
+        </div>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel" class="sr-only">Modo claro</span>
+      </button>
     </div>
   </header>
 
@@ -915,21 +962,35 @@
     <div class="wrap narrow">
       <p class="eyebrow">Base teórica</p>
       <h1>Fundamentos</h1>
-      <p class="lead">Las ideas de neurociencia y de señal en las que se apoya el trabajo.</p>
+      <p class="lead">Por qué hace falta este trabajo y las ideas de neurociencia y de señal en las que se apoya.</p>
     </div>
   </div>
 
   <main class="wrap narrow page">
-<section class="f-section" id="eeg"><h2><span class="n">1</span>El EEG</h2>
+<section class="f-section" id="motivacion"><h2><span class="n">1</span>Motivación</h2>
+<ul class="points">
+  <li><strong>Controlar dispositivos con el cerebro.</strong> Las interfaces cerebro-computador (BCI) convierten la actividad cerebral en órdenes para un dispositivo. Son especialmente útiles para personas que no pueden moverse.</li>
+  <li><strong>El EEG de laboratorio no sale del laboratorio.</strong> Los equipos de EEG de investigación usan gorros de 64 sensores: caros, incómodos y lentos de colocar. Para usar una BCI en el día a día hacen falta dispositivos portátiles (wearables) con pocos sensores.</li>
+  <li><strong>Los cascos comerciales no miran donde hace falta.</strong> Los cascos de EEG comerciales con pocos sensores no están pensados para la imaginación motora: muchos ni siquiera tienen sensores sobre la zona del cerebro que controla las manos.</li>
+</ul>
+</section><section class="f-section" id="eeg"><h2><span class="n">2</span>El EEG</h2>
 <p>El electroencefalograma (EEG) mide la actividad eléctrica del cerebro desde el cuero cabelludo, con sensores apoyados sobre la cabeza y sin cirugía.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Sensor (electrodo o canal)</dt><dd>Cada uno de los puntos de contacto con el cuero cabelludo. Cada sensor registra una señal en el tiempo.</dd></dl></div></details></section><section class="f-section" id="ritmos"><h2><span class="n">2</span>Ritmos mu y beta</h2>
+<figure class="head-fig">
+  <svg id="head64" viewBox="0 0 420 430" role="img" aria-label="Cabeza vista desde arriba con los 64 sensores de EEG"></svg>
+  <figcaption>Los 64 sensores del conjunto de datos (sistema 10-10), vistos desde arriba con la nariz hacia arriba.</figcaption>
+  <div class="head-legend">
+    <span><i style="background:var(--accent-soft);border:2px solid var(--accent)"></i>Zona sensoriomotora (FC, C, CP)</span>
+    <span><i style="background:var(--accent-fill)"></i>C3 y C4: zona de las manos</span>
+  </div>
+</figure>
+</section><section class="f-section" id="ritmos"><h2><span class="n">3</span>Ritmos mu y beta</h2>
 <p>Sobre la corteza motora aparecen dos ritmos característicos:</p>
 <div class="kv">
   <div><b>Ritmo mu</b>8-13 Hz</div>
   <div><b>Ritmo beta</b>13-30 Hz</div>
 </div>
 <p>Al imaginar un movimiento, la potencia de estos ritmos baja. A esa bajada se la llama <strong>desincronización relacionada con eventos (ERD)</strong>, y es la huella que se busca en la señal.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Hz (hercio)</dt><dd>Número de veces por segundo que se repite una oscilación. 10 Hz son diez ciclos por segundo.</dd><dt>Corteza motora</dt><dd>La zona del cerebro que controla los movimientos voluntarios. Está en la parte central de la cabeza, en una franja que va de oreja a oreja.</dd><dt>Potencia</dt><dd>Cuánta energía tiene la señal en un rango de frecuencias. Si un ritmo «se apaga», su potencia baja.</dd><dt>ERD</dt><dd>Siglas en inglés de <em>event-related desynchronization</em>. Las neuronas dejan de oscilar al unísono cuando la zona se pone a trabajar, y por eso el ritmo pierde fuerza.</dd></dl></div></details></section><section class="f-section" id="contralateralidad"><h2><span class="n">3</span>Contralateralidad</h2>
+</section><section class="f-section" id="contralateralidad"><h2><span class="n">4</span>Contralateralidad</h2>
 <p>Cada mano está controlada sobre todo por el hemisferio del lado contrario:</p>
 <div class="kv">
   <div><b>Imaginar la mano izquierda</b>Activa sobre todo el hemisferio derecho (sensor C4).</div>
@@ -939,9 +1000,9 @@
   <svg id="headContra" viewBox="0 0 420 430" role="img" aria-label="Cabeza vista desde arriba con C3 y C4 resaltados"></svg>
   <figcaption>Vista desde arriba, con la nariz hacia arriba. C3 queda sobre el hemisferio izquierdo y C4 sobre el derecho.</figcaption>
 </figure>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Hemisferio</dt><dd>Cada una de las dos mitades del cerebro. En el sistema de colocación de sensores, los números impares están a la izquierda y los pares a la derecha.</dd></dl></div></details></section><section class="f-section" id="conduccion"><h2><span class="n">4</span>Conducción de volumen</h2>
+</section><section class="f-section" id="conduccion"><h2><span class="n">5</span>Conducción de volumen</h2>
 <p>La señal se «difumina» al atravesar el cráneo y la piel antes de llegar a los sensores. Por eso los sensores vecinos registran señales muy parecidas, y muchos de ellos aportan información redundante.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Redundante</dt><dd>Que repite información que ya dan otros sensores. Es lo que permite pensar en quitar sensores sin perder demasiado.</dd></dl></div></details></section><section class="f-section" id="artefactos"><h2><span class="n">5</span>Artefactos oculares</h2>
+</section><section class="f-section" id="artefactos"><h2><span class="n">6</span>Artefactos oculares</h2>
 <p>Los movimientos de los ojos y los parpadeos generan señales grandes en los sensores frontales (Fp, AF, F7/F8). Esas señales pueden confundirse con actividad cerebral.</p>
 <figure class="head-fig">
   <svg id="headOjos" viewBox="0 0 420 430" role="img" aria-label="Cabeza vista desde arriba con los sensores frontales marcados"></svg>
@@ -949,13 +1010,13 @@
   <div class="head-legend"><span><i style="border:2px dashed var(--wip)"></i>Sensores frontales (Fp, AF, F7/F8)</span></div>
 </figure>
 <p>Esto es importante en este TFG: ver <a href="sensores.html#ojos">qué sensores se excluyen</a> y <a href="experimentos.html#controles">cómo se mide el efecto de los ojos</a>.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Artefacto</dt><dd>Cualquier señal registrada por el EEG que no viene del cerebro: ojos, músculos, movimientos del cable…</dd></dl></div></details></section>
+</section>
 
 <nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="index.html"><small>← Anterior</small><span>Inicio</span></a><a class="next" href="trabajos.html"><small>Siguiente →</small><span>Trabajos parecidos</span></a></nav>
   </main>
 
   <footer>
-    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="glosario.html">Glosario</a> · <a href="bibliografia.html">Bibliografía</a></div>
   </footer>
 
   <script>
@@ -977,6 +1038,23 @@
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         apply(next);
         try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    (function () {
+      var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+      var m = document.querySelector('.more'), b = document.getElementById('moreBtn');
+      t.addEventListener('click', function () {
+        var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); var o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (!m.contains(e.target)) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { m.classList.remove('open'); n.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); }
       });
     })();
 
@@ -1051,6 +1129,10 @@
       });
     }
 
+    var m64 = {};
+    ['FC5','FC3','FC1','FCz','FC2','FC4','FC6','C5','C1','Cz','C2','C6','CP5','CP3','CP1','CPz','CP2','CP4','CP6'].forEach(function (n) { m64[n] = 'motor'; });
+    m64.C3 = 'sel'; m64.C4 = 'sel';
+    drawHead(document.getElementById('head64'), { grupos: m64, etiquetas: ['C3', 'C4'] });
     drawHead(document.getElementById('headContra'), { grupos: { C3: 'sel', C4: 'sel' }, etiquetas: ['C3', 'C4'] });
     var ojos = ['Fp1','Fpz','Fp2','AF7','AF3','AFz','AF4','AF8','F7','F8'], g = {};
     ojos.forEach(function (n) { g[n] = 'ojos'; });
