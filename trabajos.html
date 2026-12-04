@@ -759,6 +759,23 @@
     /* Notas de tabla */
     .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
     td.c, th.c { text-align: center; }
+
+
+
+
+    /* COMENTAR-CSS */
+    /* Comentarios por correo */
+    .comment-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+    .btn-comment {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 600; color: var(--accent); text-decoration: none;
+      background: var(--accent-soft); border: 1px solid var(--accent);
+    }
+    .btn-comment:hover { color: #fff; background: var(--accent-fill); }
+    .comment-alt { font-size: 0.78rem; color: var(--text-muted); }
+    .comment-alt a { color: inherit; }
+    .comment-page { margin: 48px 0 0; padding-top: 20px; border-top: 1px solid var(--border); }
+    /* /COMENTAR-CSS */
   </style>
 </head>
 
@@ -812,6 +829,7 @@
     <div class="wrap narrow" id="fichaBody"></div>
   </main>
 
+  <!--COMENTAR--><div class="wrap narrow"><div class="comment-page"><div class="comment-row"><a class="btn-comment" href="mailto:yassmine.lazaar@edu.upct.es?subject=%5BTFG%5D%20Trabajos%20parecidos&amp;body=https%3A%2F%2Fyasslazbou.github.io%2Flibreta-tfg%2Ftrabajos.html%0D%0A%0D%0A%0D%0A">💬 Comentar esta página</a><span class="comment-alt">Si no se abre el correo, escríbeme a <a href="mailto:yassmine.lazaar@edu.upct.es">yassmine.lazaar@edu.upct.es</a></span></div></div></div><!--/COMENTAR-->
   <footer>
     <div class="wrap">Yassmine Lazaar Boumahdi · TFG · UPCT · Curso 2026-2027 · <a href="glosario.html">Glosario</a> · <a href="bibliografia.html">Bibliografía</a></div>
   </footer>

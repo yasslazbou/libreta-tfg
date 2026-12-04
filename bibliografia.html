@@ -936,6 +936,18 @@
       .more-menu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; margin-top: 6px; }
     }
 
+    /* Comentarios por correo */
+    .comment-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+    .btn-comment {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 600; color: var(--accent); text-decoration: none;
+      background: var(--accent-soft); border: 1px solid var(--accent);
+    }
+    .btn-comment:hover { color: #fff; background: var(--accent-fill); }
+    .comment-alt { font-size: 0.78rem; color: var(--text-muted); }
+    .comment-alt a { color: inherit; }
+    .comment-page { margin: 48px 0 0; padding-top: 20px; border-top: 1px solid var(--border); }
+
     ol.refs { margin: 0; padding-left: 28px; }
     ol.refs li { padding: 10px 0; border-bottom: 1px solid var(--border); font-family: "Source Serif 4", Georgia, serif; line-height: 1.55; }
     ol.refs li:last-child { border-bottom: none; }
@@ -988,6 +1000,7 @@
 <p class="muted" style="font-size:0.85rem">No se incluyen los TFG y trabajos de otras universidades de la revisión (Las Palmas de Gran Canaria, Zaragoza, Valladolid y UOC): se usaron como ejemplo de estructura y redacción, no se citan.</p>
 
 
+<div class="comment-page"><div class="comment-row"><a class="btn-comment" href="mailto:yassmine.lazaar@edu.upct.es?subject=%5BTFG%5D%20Bibliograf%C3%ADa&amp;body=https%3A%2F%2Fyasslazbou.github.io%2Flibreta-tfg%2Fbibliografia.html%0D%0A%0D%0A%0D%0A">💬 Comentar esta página</a><span class="comment-alt">Si no se abre el correo, escríbeme a <a href="mailto:yassmine.lazaar@edu.upct.es">yassmine.lazaar@edu.upct.es</a></span></div></div>
 <nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="glosario.html"><small>← Anterior</small><span>Glosario</span></a></nav>
   </main>
 
