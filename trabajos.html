@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trabajos parecidos · TFG EEG wearable</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===================== COLORES (iguales que el home) ===================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #170f15;
+      --bg-alt: #1d131b;
+      --surface: #241820;
+      --surface-2: #2f1f2a;
+      --border: #48303f;
+      --text: #fbeef4;
+      --text-muted: #cfafbf;
+      --accent: #ff8fb8;
+      --accent-fill: #d6467f;
+      --accent-soft: rgba(255, 143, 184, 0.15);
+      --glow: rgba(255, 105, 165, 0.22);
+      --ok: #8fd6b0;
+      --ok-soft: rgba(143, 214, 176, 0.14);
+      --wip: #f3c27a;
+      --wip-soft: rgba(243, 194, 122, 0.14);
+      --bad: #ff9d8a;
+      --bad-soft: rgba(255, 157, 138, 0.12);
+    }
+    [data-theme="light"] {
+      --bg: #fff6f9;
+      --bg-alt: #fdebf2;
+      --surface: #ffffff;
+      --surface-2: #fff0f5;
+      --border: #f2cfdd;
+      --text: #2b1621;
+      --text-muted: #775265;
+      --accent: #c2185b;
+      --accent-fill: #d23c78;
+      --accent-soft: rgba(214, 60, 122, 0.10);
+      --glow: rgba(255, 120, 175, 0.28);
+      --ok: #2c7a51;
+      --ok-soft: rgba(44, 122, 81, 0.10);
+      --wip: #8a5a12;
+      --wip-soft: rgba(176, 120, 30, 0.12);
+      --bad: #b23a22;
+      --bad-soft: rgba(178, 58, 34, 0.08);
+    }
+
+    /* ===================== BASE ===================== */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      transition: background 0.25s, color 0.25s;
+    }
+    h1, h2, h3, .serif {
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .narrow { max-width: 860px; }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+    .eyebrow::before { content: "✦ "; }
+
+    /* ===================== BARRA SUPERIOR ===================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+    }
+    .brand {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .top-right { display: flex; align-items: center; gap: 14px; }
+    .home-link { font-size: 0.9rem; color: var(--text-muted); text-decoration: none; }
+    .home-link:hover { color: var(--text); }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn svg { width: 16px; height: 16px; }
+    @media (max-width: 560px) { #themeLabel { display: none; } }
+
+    /* ===================== CABECERA DE LA SECCIÓN ===================== */
+    .page-head {
+      position: relative;
+      padding: 64px 0 40px;
+      background:
+        radial-gradient(circle at 88% 10%, var(--glow), transparent 45%);
+    }
+    .page-head h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: 0 0 12px; }
+    .page-head p.lead { color: var(--text-muted); max-width: 640px; margin: 0; }
+
+    /* ===================== FILTROS ===================== */
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 8px 0 32px;
+    }
+    .search {
+      position: relative;
+      max-width: 460px;
+    }
+    .search input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .search input::placeholder { color: var(--text-muted); }
+    .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 5px 13px;
+      font: inherit;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    .chip.active {
+      color: #fff;
+      background: var(--accent-fill);
+      border-color: var(--accent-fill);
+    }
+    .count { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ===================== TARJETAS ===================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding-bottom: 80px;
+    }
+    @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    a.card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px -18px var(--glow);
+    }
+    .card.soon { opacity: 0.78; cursor: default; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .type {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .estado {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .estado.ok { color: var(--ok); background: var(--ok-soft); }
+    .estado.soon { color: var(--wip); background: var(--wip-soft); }
+
+    .card h3 { font-size: 1.15rem; margin: 0; }
+    .card .who { font-size: 0.85rem; color: var(--accent); margin: -4px 0 0; }
+    .card p.what { margin: 0; font-size: 0.92rem; color: var(--text-muted); flex-grow: 1; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.74rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 0;
+      color: var(--text-muted);
+    }
+
+    /* ===================== FICHA ===================== */
+    #ficha { padding: 40px 0 96px; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      margin-bottom: 32px;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .back:hover { border-color: var(--accent); }
+
+    .f-head h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 14px; }
+    .f-meta { color: var(--text-muted); font-size: 0.95rem; margin: 0 0 4px; }
+    .f-meta strong { color: var(--text); font-weight: 500; }
+    .f-head .tags { margin: 16px 0 0; }
+    .relevance {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-fill);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .f-oneliner {
+      margin: 36px 0 0;
+      padding: 22px 26px;
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      line-height: 1.5;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent-fill);
+      border-radius: 0 12px 12px 0;
+    }
+
+    /* Índice de la ficha */
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin: 28px 0 0;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .toc a { color: var(--text-muted); text-decoration: none; }
+    .toc a:hover { color: var(--accent); }
+
+    .f-section { margin-top: 56px; scroll-margin-top: 80px; }
+    .f-section h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      margin: 0 0 16px;
+    }
+    .f-section h2 .n {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      font-family: "Public Sans", sans-serif;
+      font-size: 0.82rem;
+      color: #fff;
+      background: var(--accent-fill);
+      border-radius: 50%;
+    }
+    .f-section h3 { font-size: 1.1rem; margin: 28px 0 10px; }
+    .f-section p { margin: 0 0 12px; }
+
+    ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+    ol.steps li {
+      position: relative;
+      padding: 12px 0 12px 44px;
+      border-bottom: 1px solid var(--border);
+      counter-increment: s;
+    }
+    ol.steps li:last-child { border-bottom: none; }
+    ol.steps li::before {
+      content: counter(s);
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+    }
+    ol.steps strong { color: var(--text); }
+
+    ul.points { margin: 0; padding: 0; list-style: none; }
+    ul.points li { position: relative; padding: 6px 0 6px 26px; }
+    ul.points li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); font-size: 0.85rem; top: 8px; }
+    ul.points.crit li::before { content: "!"; font-weight: 700; color: var(--bad); left: 6px; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 4px 0 8px; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    thead th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th.hl, td.hl { background: var(--accent-soft); font-weight: 600; }
+    thead th.hl { color: var(--accent); }
+    table.compare td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
+    table.compare td:nth-child(2) { color: var(--text-muted); }
+    table.compare th:nth-child(3), table.compare td:nth-child(3) { background: var(--accent-soft); }
+    .t-caption { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 20px; }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 24px 0 8px;
+    }
+    @media (max-width: 640px) { .facts { grid-template-columns: 1fr; } }
+    .fact {
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+    .fact b { display: block; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+    /* Gráfica */
+    .chart {
+      margin: 28px 0 8px;
+      padding: 20px 20px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .chart h3 { margin: 0 0 4px; font-size: 1rem; }
+    .chart .sub { margin: 0 0 12px; font-size: 0.82rem; color: var(--text-muted); }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart .axis { stroke: var(--border); }
+    .chart .gridl { stroke: var(--border); stroke-dasharray: 3 4; }
+    .chart .lbl { fill: var(--text-muted); font-size: 12px; font-family: "Public Sans", sans-serif; }
+    .chart .val { fill: var(--text); font-size: 13px; font-weight: 600; font-family: "Public Sans", sans-serif; }
+    .chart .bar { fill: var(--accent-fill); }
+    .chart .bar.base { fill: var(--accent); }
+    .chart .chance { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--text-muted); margin: 0 0 10px; }
+    .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--accent-fill); }
+    .legend .sw.base { background: var(--accent); }
+    .legend .sw.chance-sw { height: 0; border-top: 2px dashed var(--text-muted); border-radius: 0; background: none; vertical-align: 3px; }
+
+    /* Cajas destacadas */
+    .box {
+      margin: 8px 0;
+      padding: 22px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .box.defense {
+      background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .box.defense blockquote {
+      margin: 0 0 14px;
+      padding: 0 0 14px;
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .box.defense blockquote:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .box.crit { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+    .cite {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 0.98rem;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+
+    /* Desplegables "¿Qué significa esto?" */
+    details.explain { margin-top: 12px; font-size: 0.9rem; }
+    details.explain summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 500;
+      list-style: none;
+      user-select: none;
+    }
+    details.explain summary::-webkit-details-marker { display: none; }
+    details.explain summary::before {
+      content: "?";
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+    }
+    details.explain[open] summary::before { content: "–"; }
+    details.explain .explain-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    details.explain dl { margin: 0; }
+    details.explain dt { font-weight: 600; }
+    details.explain dd { margin: 0 0 10px; color: var(--text); }
+    details.explain dd:last-child { margin-bottom: 0; }
+
+    footer {
+      padding: 32px 0 40px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    [hidden] { display: none !important; }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* Gráfica de líneas */
+    .chart .line-a { fill: none; stroke: var(--accent-fill); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .chart .line-b { fill: none; stroke: var(--text-muted); stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linejoin: round; }
+    .chart .line-a-dot { fill: var(--accent-fill); stroke: var(--surface); stroke-width: 2; }
+    .chart .line-b-dot { fill: var(--surface); stroke: var(--text-muted); stroke-width: 2.5; }
+    .chart .val-b { fill: var(--text-muted); font-weight: 500; }
+    .legend .sw-line { height: 4px; border-radius: 2px; vertical-align: 3px; width: 18px; }
+    .legend .sw-line.base { background: none; border-top: 3px dashed var(--text-muted); height: 0; }
+
+    /* Subpasos dentro de un paso */
+    ol.steps ol.sub { margin: 8px 0 0; padding-left: 22px; list-style: lower-alpha; color: var(--text-muted); }
+    ol.steps ol.sub li { padding: 3px 0; border: none; counter-increment: none; }
+    ol.steps ol.sub li::before { content: none; }
+
+    /* Fila destacada en tablas */
+    tr.row-hl td { background: var(--accent-soft); font-weight: 600; }
+    tr.row-hl td:first-child::before { content: "✦ "; color: var(--accent); }
+
+    /* Campo: ¿controla los movimientos oculares? */
+    .eye-check {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .eye-check strong {
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--wip);
+      background: var(--wip-soft);
+    }
+
+    /* Caja de aviso */
+    .box.aviso { background: var(--wip-soft); border-color: color-mix(in srgb, var(--wip) 40%, transparent); }
+    .box.aviso p:last-child { margin-bottom: 0; }
+    .box.aviso .conclusion { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--wip) 35%, transparent); }
+    .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+    .schip { font-weight: 600; font-size: 0.88rem; padding: 4px 12px; border-radius: 999px; }
+    .schip.motor { background: var(--accent-fill); color: #fff; }
+    .schip.fuera { background: transparent; color: var(--wip); border: 1.5px dashed var(--wip); }
+    .legend .sw-motor { background: var(--accent-fill); border-radius: 50%; }
+    .legend .sw-fuera { background: none; border: 1.5px dashed var(--wip); border-radius: 50%; }
+
+    /* =========================================================
+       TOQUE 2000 (Y2K): holográfico, brillos y botones glossy
+       ========================================================= */
+    :root,
+    [data-theme="dark"] {
+      --holo: linear-gradient(120deg, #ff9ad5, #c9a7ff, #9fd8ff, #ffd1ec, #ff9ad5);
+      --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff8fb8' fill-opacity='0.18'%3E%3Cpath d='M20 14l1.5 4.5L26 20l-4.5 1.5L20 26l-1.5-4.5L14 20l4.5-1.5z'/%3E%3Cpath d='M85 70l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='60' cy='100' r='1.2'/%3E%3Ccircle cx='100' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    [data-theme="light"] {
+      --holo: linear-gradient(120deg, #d23c78, #8a4fd6, #2f8fd1, #d23c78);
+      --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23d23c78' fill-opacity='0.14'%3E%3Cpath d='M20 14l1.5 4.5L26 20l-4.5 1.5L20 26l-1.5-4.5L14 20l4.5-1.5z'/%3E%3Cpath d='M85 70l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='60' cy='100' r='1.2'/%3E%3Ccircle cx='100' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    ::selection { background: var(--accent-fill); color: #fff; }
+
+    /* Barra de desplazamiento rosa */
+    html { scrollbar-color: var(--accent-fill) var(--bg); }
+    ::-webkit-scrollbar { width: 11px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-fill); border-radius: 999px; border: 3px solid var(--bg); }
+
+    /* Texto holográfico */
+    .brand {
+      background: var(--holo);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: holo-move 8s linear infinite;
+    }
+    .brand span { color: transparent; }
+    .brand::after { content: " ✧"; -webkit-text-fill-color: var(--accent); }
+
+    @keyframes holo-move {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* Fondo con estrellitas en la cabecera */
+    .hero, .page-head {
+      background-image:
+        radial-gradient(circle at 85% 20%, var(--glow), transparent 45%),
+        radial-gradient(circle at 5% 90%, var(--accent-soft), transparent 40%),
+        var(--stars);
+    }
+
+    /* Brillos que parpadean */
+    .sparkle { animation: twinkle 3.2s ease-in-out infinite; }
+    .sparkle:nth-of-type(2) { animation-delay: 0.8s; }
+    .sparkle:nth-of-type(3) { animation-delay: 1.6s; }
+    .sparkle:nth-of-type(4) { animation-delay: 2.4s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85) rotate(0deg); }
+      50%      { opacity: 0.9;  transform: scale(1.15) rotate(20deg); }
+    }
+
+    /* Títulos de sección con estrellita */
+    .section-title::after, .page-head h1::after {
+      content: " ✧";
+      font-size: 0.6em;
+      vertical-align: 0.4em;
+      color: var(--accent);
+    }
+
+    /* Botones glossy tipo píldora */
+    .btn, .back, .theme-btn, .copy-btn { border-radius: 999px; }
+    .btn-primary {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      border: 1px solid #b82f68;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 22px -8px var(--glow);
+      text-shadow: 0 1px 0 rgba(120, 20, 60, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: #b82f68; }
+    .theme-btn, .btn:not(.btn-primary), .back, .chip:not(.active) {
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%);
+    }
+    .chip.active {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* Borde holográfico */
+    .head-card, .f-oneliner, .box.defense {
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--holo) border-box;
+      background-size: 100% 100%, 300% 100%;
+      animation: holo-border 10s linear infinite;
+    }
+    .f-oneliner { border-left-width: 4px; }
+    @keyframes holo-border {
+      0%   { background-position: 0 0, 0% 50%; }
+      100% { background-position: 0 0, 300% 50%; }
+    }
+
+    /* Tarjetas: borde holográfico al pasar el ratón */
+    .nav-card:hover, a.card:hover {
+      border-color: transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--holo) border-box;
+    }
+
+    /* Etiqueta de relevancia brillante */
+    .relevance {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px -8px var(--glow);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand, .sparkle, .head-card, .f-oneliner, .box.defense { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
+      <div class="top-right">
+        <a href="index.html" class="home-link">← Inicio</a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span id="themeLabel">Modo claro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== VISTA: LISTA ===================== -->
+  <main id="lista">
+    <div class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Estado del arte</p>
+        <h1>Trabajos parecidos</h1>
+        <p class="lead">Los trabajos que he ido leyendo y que se parecen al mío: qué hicieron, en qué se diferencian y qué me llevo de cada uno.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="filters">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Buscar por título, autor o tema…" aria-label="Buscar trabajos">
+        </label>
+        <div class="chips" id="chips" role="group" aria-label="Filtrar por etiqueta"></div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+
+      <div class="cards" id="cards"></div>
+    </div>
+  </main>
+
+  <!-- ===================== VISTA: FICHA ===================== -->
+  <main id="ficha" hidden>
+    <div class="wrap narrow" id="fichaBody"></div>
+  </main>
+
+  <footer>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · UPCT · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+  </footer>
+
+
+  <script>
+    /* =====================================================================
+       DATOS: un objeto por trabajo.
+       Para añadir uno nuevo, copia un objeto de la lista y cambia sus datos.
+       - estado: "completa" (tiene ficha) o "proximamente"
+       - controlOjos: respuesta a "¿Controla los movimientos oculares?" (vacío = pendiente)
+       - ficha: solo hace falta en los que tienen estado "completa"
+       ===================================================================== */
+    var TRABAJOS = [
+      {
+        id: "wang-2020",
+        titulo: "EEGNet en microcontroladores con reducción de sensores",
+        autores: "Wang et al.",
+        anio: 2020,
+        tipo: "Artículo",
+        frase: "Adaptan EEGNet a un microcontrolador de bajo consumo y estudian cuánto se pueden reducir sensores, ventana y muestreo en PhysioNet.",
+        etiquetas: ["EEGNet", "PhysioNet", "personas nuevas", "reducción de sensores", "microcontroladores"],
+        estado: "completa",
+        controlOjos: "No se menciona",
+        ficha: {
+          tituloOriginal: "An Accurate EEGNet-based Motor-Imagery Brain-Computer Interface for Low-Power Edge Computing",
+          autoresCompletos: "Xiaying Wang, Michael Hersche, Batuhan Tömekce, Burak Kaya, Michele Magno, Luca Benini (ETH Zúrich)",
+          publicado: "IEEE International Symposium on Medical Measurements and Applications (MeMeA), 2020. Preprint: arXiv:2004.00077",
+          enlace: "https://arxiv.org/abs/2004.00077",
+          relevancia: "Muy alta: es el trabajo más parecido al mío",
+          enUnaFrase: "Adaptan EEGNet para que funcione dentro de un microcontrolador de bajo consumo y estudian cuánto se puede reducir (sensores, duración de la ventana y frecuencia de muestreo) sin perder acierto.",
+
+          objetivo: "Su motivación es el hardware: un wearable necesita procesar la señal en el propio dispositivo, con muy poca memoria y energía. Por eso buscan reducir el tamaño de los datos y de la red.",
+          objetivoExplica: [
+            { t: "Microcontrolador", d: "Un chip pequeño y barato que lleva dentro un procesador y algo de memoria. Es lo que haría los cálculos dentro del propio gorro, sin depender de un ordenador." },
+            { t: "Edge computing (cálculo en el borde)", d: "Procesar los datos en el mismo dispositivo que los capta, en vez de enviarlos a un ordenador o a la nube." }
+          ],
+
+          pasos: [
+            "<strong>Datos:</strong> PhysioNet EEG Motor Movement/Imagery, 64 sensores a 160 Hz. Descartan 4 de las 109 personas por variabilidad en su número de ensayos y se quedan con 105.",
+            "<strong>Señal:</strong> los 3 primeros segundos tras la orden (480 muestras). No describen filtrado ni normalización.",
+            "<strong>Red:</strong> EEGNet (filtros temporales de 128 muestras, 16 filtros de profundidad, 3.204 pesos entrenables).",
+            "<strong>Entrenamiento:</strong> Adam, 100 épocas, lotes de 16; tasa de aprendizaje 0,01 → 0,001 (época 20) → 0,0001 (época 50). Ajustaron los hiperparámetros en el primer pliegue y los reutilizaron para todo.",
+            "<strong>Evaluación «global»:</strong> validación cruzada de 5 pliegues por personas (por ejemplo, entrenan con las personas 1-84 y evalúan con la 85-105).",
+            "<strong>Ajuste por persona:</strong> además probaron una transferencia de aprendizaje con 5 épocas extra.",
+            "<strong>Reducciones:</strong> sensores (64, 38, 19 y 8), ventana (3, 2 y 1 s) y submuestreo (factor 2 y 3).",
+            "<strong>Hardware:</strong> llevaron la red a dos microcontroladores ARM (Cortex-M4F y Cortex-M7) y midieron tiempo y energía."
+          ],
+          pasosExplica: [
+            { t: "Pesos entrenables", d: "Los números internos que la red ajusta mientras aprende. Cuantos menos tenga, menos memoria ocupa." },
+            { t: "Época", d: "Una pasada completa de la red por todos los datos de entrenamiento." },
+            { t: "Lote", d: "Grupo de ejemplos que la red procesa de una vez antes de ajustar sus pesos." },
+            { t: "Tasa de aprendizaje", d: "Lo grande que es cada ajuste de los pesos. Se suele empezar grande y reducirla para afinar al final." },
+            { t: "Adam", d: "El método concreto que se usa para ir ajustando los pesos durante el entrenamiento." },
+            { t: "Hiperparámetros", d: "Opciones que se fijan antes de entrenar (número de épocas, tasa de aprendizaje, tamaño de lote…), no las aprende la red." },
+            { t: "Validación cruzada por pliegues", d: "Se divide a las personas en grupos (pliegues). En cada ronda se entrena con todos los grupos menos uno y se evalúa con el que queda fuera. Al final, cada grupo se ha usado una vez como examen." },
+            { t: "Transferencia de aprendizaje", d: "Partir de una red ya entrenada con muchas personas y entrenarla un poco más con datos de una persona concreta para adaptarla." },
+            { t: "Submuestreo", d: "Quedarse con una de cada 2 o 3 muestras de la señal. Reduce los datos a la mitad o a un tercio." }
+          ],
+
+          resultadosIntro: "Acierto global (%) según cada reducción. La columna destacada es la de 2 clases, la que se compara con mi TFG.",
+          tablas: [
+            {
+              titulo: "Tabla 1 · Número de sensores",
+              primeraColumna: "Sensores",
+              filas: [
+                ["64 (sistema 10-10 completo)", "82,43", "75,07", "65,07"],
+                ["38 (repartidos por toda la cabeza)", "81,86", "74,12", "64,65"],
+                ["19 (sistema 10-20)", "81,95", "72,41", "62,55"],
+                ["8 (casco comercial Bitbrain)", "78,07", "68,99", "58,55"]
+              ]
+            },
+            {
+              titulo: "Tabla 2 · Duración de la ventana",
+              primeraColumna: "Ventana",
+              filas: [
+                ["3 s", "82,43", "75,07", "65,07"],
+                ["2 s", "81,11", "73,45", "64,13"],
+                ["1 s", "79,86", "71,47", "63,51"]
+              ]
+            },
+            {
+              titulo: "Tabla 3 · Submuestreo",
+              primeraColumna: "Submuestreo",
+              filas: [
+                ["Sin submuestreo", "82,43", "75,07", "65,07"],
+                ["Factor 2", "82,11", "74,78", "64,81"],
+                ["Factor 3", "81,97", "73,82", "64,77"]
+              ]
+            }
+          ],
+          datosExtra: [
+            { t: "Ajuste por persona", d: "En 2 clases, el acierto pasa de 82,43 % a 84,32 %." },
+            { t: "En el microcontrolador", d: "El modelo más ligero ocupa unos 6,6 KB de memoria de programa y unos 70 KB de RAM, y tarda entre 20 y 100 ms por decisión según el chip." }
+          ],
+          grafica: {
+            titulo: "Acierto en 2 clases según el número de sensores",
+            nota: "El eje empieza en el 50 %, que es lo que se acertaría al azar con 2 clases (línea discontinua).",
+            etiquetas: ["64", "38", "19", "8"],
+            valores: [82.43, 81.86, 81.95, 78.07],
+            min: 50, max: 90, azar: 50, destacarPrimera: true,
+            ejeX: "Número de sensores"
+          },
+          resultadosExplica: [
+            { t: "Acierto global", d: "Porcentaje de ensayos bien clasificados, evaluando siempre con personas que la red no ha visto." },
+            { t: "2 / 3 / 4 clases", d: "Cuántas opciones tiene que distinguir la red. En 2 clases: mano izquierda o derecha. Con más clases, el problema es más difícil y el acierto baja." },
+            { t: "Sistema 10-10 y 10-20", d: "Estándares para colocar los sensores en la cabeza. El 10-20 usa 19 sensores; el 10-10 es una versión más densa del mismo esquema." }
+          ],
+
+          lectura: [
+            "Pasar de 64 a 38 o 19 sensores casi no cambia el acierto: confirma que muchos sensores son redundantes.",
+            "Con 8 sensores se pierden unos 4 puntos en 2 clases.",
+            "Acortar la ventana o submuestrear cuesta poco acierto y ahorra mucho cálculo."
+          ],
+
+          comparacion: [
+            ["Objetivo", "Eficiencia en hardware", "Qué sensores y cuántos para un wearable de imaginación motora"],
+            ["Datos", "PhysioNet, 105 personas, 2 clases (también 3 y 4)", "PhysioNet, 105 personas, 2 clases (izquierda frente a derecha)"],
+            ["Ventana", "3 s (también 2 y 1 s)", "2 s desde la orden"],
+            ["Filtro", "No descrito", "FIR paso banda de 4 a 40 Hz"],
+            ["Red", "EEGNet, 3.204 pesos", "EEGNet-8,2, 2.578 pesos"],
+            ["Evaluación", "5 pliegues por personas, 100 épocas fijas", "4 pliegues por personas, con un grupo de validación aparte para parar a tiempo"],
+            ["Resultado con 64 sensores y 2 s", "81,11 %", "81,0 % ± 1,0 %"],
+            ["Cómo eligen los sensores", "Montajes fijos ya existentes (repartido, 10-20 y casco Bitbrain)", "Ranking basado en datos (criterio de Fisher en los ritmos mu y beta), calculado sin fuga de datos"],
+            ["Sensores que faltan", "Simplemente se quitan", "Se comparan tres opciones: ponerlos a cero, reconstruirlos por interpolación o quitarlos"],
+            ["Control de señales no motoras (ojos, vista)", "No", "Sí, con dos experimentos de control"]
+          ],
+          comparacionExplica: [
+            { t: "Filtro FIR paso banda", d: "Un filtro digital que deja pasar solo las frecuencias de un rango (aquí, de 4 a 40 Hz) y atenúa el resto." },
+            { t: "Grupo de validación / parar a tiempo", d: "Una parte de los datos de entrenamiento que se reserva para vigilar cuándo la red deja de mejorar y detener el entrenamiento (parada temprana). No se usa nunca el grupo de examen para esto." },
+            { t: "Criterio de Fisher", d: "Una medida de lo bien que una característica separa dos clases: compara la distancia entre las medias de las clases con lo dispersos que están los datos dentro de cada clase." },
+            { t: "Fuga de datos", d: "Cuando información del examen se cuela, sin querer, en alguna decisión del entrenamiento. Hace que los resultados parezcan mejores de lo que son." }
+          ],
+
+          meAporta: [
+            "Valida mi código: mi 81,0 % con 64 sensores y 2 s coincide con su 81,11 %, a pesar de pequeñas diferencias de método.",
+            "Es mi referencia principal para comparar la curva de degradación (sus 38, 19 y 8 sensores frente a mis 32, 16 y 8).",
+            "Apoya la motivación de la introducción: los wearables necesitan pocos sensores y bajo consumo.",
+            "Justifica usar ventanas de 2 s: apenas se pierde acierto respecto a 3 s.",
+            "Me permite definir con claridad mi aportación: ranking propio, comparación de formas de tratar los sensores que faltan y control de ojos y vista."
+          ],
+
+          limitaciones: [
+            "Ajustaron los hiperparámetros en uno de los pliegues de evaluación y los reutilizaron para todo, sin un grupo de validación separado.",
+            "Los pliegues son bloques consecutivos de personas, no un reparto al azar.",
+            "No comprueban si parte del acierto viene de los ojos o de la respuesta visual a la orden.",
+            "Los sensores reducidos son montajes fijos, no optimizados para imaginación motora.",
+            "Solo usan un conjunto de datos."
+          ],
+
+          defensa: [
+            "Mi resultado de referencia, 81,0 % con 64 sensores y ventanas de 2 s, coincide con el 81,1 % que obtuvieron Wang y colaboradores con la misma red y el mismo conjunto de datos.",
+            "Wang y colaboradores redujeron sensores con montajes fijos; yo los elijo con un ranking basado en datos y comparo distintas formas de tratar los que faltan.",
+            "A diferencia de su protocolo, uso un grupo de validación independiente para la parada temprana, de forma que el examen final nunca influye en ninguna decisión."
+          ],
+
+          cita: "X. Wang, M. Hersche, B. Tömekce, B. Kaya, M. Magno y L. Benini, \"An Accurate EEGNet-based Motor-Imagery Brain-Computer Interface for Low-Power Edge Computing\", en Proc. IEEE International Symposium on Medical Measurements and Applications (MeMeA), 2020. arXiv:2004.00077."
+        }
+      },
+      {
+        id: "dose-2018",
+        titulo: "Red convolucional de extremo a extremo en PhysioNet",
+        autores: "Dose et al.",
+        anio: 2018,
+        tipo: "Artículo",
+        frase: "Red convolucional de extremo a extremo para imaginación motora en PhysioNet, evaluada con personas nuevas.",
+        etiquetas: ["red convolucional", "PhysioNet", "personas nuevas", "transferencia de aprendizaje", "rehabilitación del ictus"],
+        estado: "completa",
+        controlOjos: "No se menciona",
+        ficha: {
+          tituloOriginal: "An end-to-end deep learning approach to MI-EEG signal classification for BCIs",
+          autoresCompletos: "Hauke Dose, Jakob S. Møller, Helle K. Iversen, Sadasivan Puthusserypady",
+          centros: "Technical University of Denmark (DTU) y Unidad de Ictus, Rigshospitalet (Universidad de Copenhague)",
+          publicado: "Expert Systems with Applications, vol. 114, pp. 532-542, 2018. DOI: 10.1016/j.eswa.2018.08.031",
+          enlace: "https://doi.org/10.1016/j.eswa.2018.08.031",
+          versionPrevia: "«A Deep Learning MI-EEG Classification Model for BCIs», EUSIPCO 2018 (congreso)",
+          relevancia: "Alta: referencia histórica en este conjunto de datos",
+          enUnaFrase: "Una red convolucional sencilla, aplicada directamente a la señal EEG sin preprocesar, que clasifica la imaginación motora en PhysioNet y se puede ajustar a cada persona.",
+
+          objetivo: "Motivación clínica: desarrollar una BCI de imaginación motora que pueda mejorar la rehabilitación tras un ictus. Quieren demostrar que una red puede aprender sola las características de la señal, sin métodos de extracción diseñados a mano.",
+          objetivoExplica: [
+            { t: "Ictus", d: "Lesión cerebral causada por la interrupción del riego sanguíneo o por una hemorragia. Puede dejar secuelas en el movimiento, y por eso se estudian las BCI de imaginación motora para la rehabilitación." },
+            { t: "De extremo a extremo (end-to-end)", d: "La red recibe la señal tal cual y da directamente la clase. No hay un paso intermedio en el que una persona decida qué características calcular." },
+            { t: "Extracción de características diseñada a mano", d: "El enfoque clásico: calcular a mano medidas de la señal (por ejemplo, la potencia en ciertas frecuencias) y dárselas después a un clasificador." }
+          ],
+
+          pasos: [
+            "<strong>Datos:</strong> PhysioNet EEG Motor Movement/Imagery, solo grabaciones de imaginación motora.",
+            "<strong>Tareas:</strong> 2 clases (mano izquierda / mano derecha), 3 clases (añade reposo con ojos abiertos) y 4 clases (añade pies).",
+            "<strong>Señal:</strong> en bruto, sin filtros ni limpieza; segmentos de 3 segundos.",
+            "<strong>Red:</strong> dos capas convolucionales de 40 filtros cada una. La primera recorre el tiempo (filtros temporales) y la segunda combina los sensores (filtros espaciales). Al final, una capa totalmente conectada decide la clase.",
+            "<strong>Evaluación:</strong> modelo «global» con personas nuevas, mediante validación cruzada de 5 pliegues.",
+            "<strong>Ajuste por persona:</strong> transferencia de aprendizaje, afinando el modelo global con datos de cada persona.",
+            "<strong>Interpretación:</strong> analizan los filtros aprendidos para entender cómo decide la red."
+          ],
+          pasosExplica: [
+            { t: "Señal en bruto", d: "La señal tal como sale del equipo de EEG, sin filtrar ni limpiar." },
+            { t: "Capa convolucional", d: "Una capa de la red que pasa pequeños filtros a lo largo de la señal y detecta patrones (por ejemplo, una oscilación de cierta frecuencia)." },
+            { t: "Filtros temporales y espaciales", d: "Los temporales miran cómo cambia la señal en el tiempo dentro de cada sensor. Los espaciales combinan varios sensores entre sí." },
+            { t: "Capa totalmente conectada", d: "La capa final, en la que cada valor de entrada influye en cada salida. Reúne todo lo detectado y da la clase." },
+            { t: "Validación cruzada por pliegues", d: "Se divide a las personas en grupos. En cada ronda se entrena con todos menos uno y se evalúa con el que queda fuera." },
+            { t: "Transferencia de aprendizaje", d: "Partir de una red ya entrenada con muchas personas y entrenarla un poco más con datos de una persona concreta." }
+          ],
+
+          resultadosIntro: "Acierto (%) del modelo global (personas nuevas) y tras ajustarlo a cada persona. La columna destacada es la del modelo global, la que se compara con mi TFG.",
+          tablas: [
+            {
+              titulo: "",
+              primeraColumna: "Tarea",
+              columnas: ["Modelo global", "Con ajuste por persona"],
+              destacar: 0,
+              filas: [
+                ["2 clases", "80,38", "86,49"],
+                ["3 clases", "69,82", "79,25"],
+                ["4 clases", "58,58", "68,51"]
+              ]
+            }
+          ],
+          resultadosNota: "Nota: en la versión de congreso (EUSIPCO 2018) el modelo global obtuvo 80,10 %, 69,72 % y 59,71 %.",
+          grafica: {
+            titulo: "Modelo global frente a ajuste por persona",
+            nota: "Las líneas discontinuas marcan lo que se acertaría al azar en cada tarea (50 %, 33 % y 25 %).",
+            etiquetas: ["2 clases", "3 clases", "4 clases"],
+            series: [
+              { nombre: "Modelo global", valores: [80.38, 69.82, 58.58] },
+              { nombre: "Con ajuste por persona", valores: [86.49, 79.25, 68.51] }
+            ],
+            min: 0, max: 100, paso: 20,
+            azar: [50, 100 / 3, 25],
+            ejeX: "Tarea"
+          },
+          resultadosExplica: [
+            { t: "Modelo global", d: "Una sola red entrenada con muchas personas y evaluada con personas que no ha visto. Es como funcionaría un gorro recién comprado." },
+            { t: "Ajuste por persona", d: "El modelo global, afinado después con algunos datos de la persona que se evalúa. Es como calibrar el gorro para cada usuario." },
+            { t: "Nivel de azar", d: "El acierto que se obtendría eligiendo al azar: 1 de cada 2 con 2 clases, 1 de cada 3 con 3, 1 de cada 4 con 4." }
+          ],
+
+          lectura: [
+            "Con personas nuevas, la red alcanza un 80 % en izquierda frente a derecha.",
+            "Ajustar el modelo a cada persona mejora mucho el acierto (unos 6 puntos en 2 clases y casi 10 en 3 y 4).",
+            "Cuantas más clases, más difícil la tarea y menor el acierto."
+          ],
+
+          extra: [
+            {
+              id: "eegnet",
+              titulo: "Relación con EEGNet",
+              parrafos: [
+                "Su idea de «primero filtros en el tiempo, luego mezcla de sensores» es la misma que usa EEGNet, que yo explico como «ecualizador» y «mesa de mezclas». EEGNet lo hace con muchos menos parámetros.",
+                "Wang et al. (2020) compararon ambas redes en validación global y EEGNet fue mejor en 2,05, 5,25 y 5,48 puntos en 2, 3 y 4 clases."
+              ],
+              explica: [
+                { t: "Ecualizador", d: "Como el de un equipo de música: realza unas frecuencias y atenúa otras. Es lo que hacen los filtros temporales." },
+                { t: "Mesa de mezclas", d: "Combina varios canales en uno, dando más peso a unos que a otros. Es lo que hacen los filtros espaciales con los sensores." },
+                { t: "Parámetros", d: "Los números internos que la red ajusta al aprender. Cuantos menos, menos memoria ocupa la red." }
+              ]
+            }
+          ],
+
+          comparacion: [
+            ["Objetivo", "BCI para rehabilitación del ictus", "Qué sensores y cuántos para un wearable de imaginación motora"],
+            ["Datos", "PhysioNet, 2, 3 y 4 clases", "PhysioNet, 105 personas, 2 clases"],
+            ["Preprocesado", "Señal en bruto", "Filtro FIR paso banda de 4 a 40 Hz"],
+            ["Ventana", "3 s", "2 s"],
+            ["Red", "Red convolucional de 2 capas con 40 filtros cada una", "EEGNet-8,2 con unos 2.600 parámetros"],
+            ["Evaluación", "5 pliegues, modelo global y ajuste por persona", "4 pliegues por personas con grupo de validación aparte"],
+            ["Resultado con personas nuevas, 2 clases", "80,38 %", "81,0 % ± 1,0 %"],
+            ["Reducción de sensores", "No", "Sí (8, 16 y 32 sensores, elegidos con un ranking)"],
+            ["Control de ojos y vista", "No", "Sí"]
+          ],
+          comparacionExplica: [
+            { t: "Filtro FIR paso banda", d: "Un filtro digital que deja pasar solo las frecuencias de un rango (aquí, de 4 a 40 Hz) y atenúa el resto." },
+            { t: "Grupo de validación aparte", d: "Una parte de los datos de entrenamiento reservada para decidir cuándo parar de entrenar, sin tocar nunca los datos de examen." }
+          ],
+
+          meAporta: [
+            "Referencia histórica: uno de los primeros trabajos de deep learning evaluados con personas nuevas en este conjunto de datos.",
+            "Justifica la elección de EEGNet, que lo supera en las mismas condiciones.",
+            "Motivación clínica para la introducción: rehabilitación tras un ictus.",
+            "Línea futura: un gorro comercial podría combinar un modelo general con una calibración breve para cada usuario, que en su trabajo mejoró unos 6 puntos."
+          ],
+
+          limitaciones: [
+            "Usan todos los sensores: no estudian cuántos son necesarios.",
+            "No comprueban si parte del acierto viene de los ojos o de la respuesta visual a la orden.",
+            "La red tiene más parámetros que EEGNet, lo que la hace menos adecuada para un dispositivo pequeño."
+          ],
+
+          defensa: [
+            "Dose y colaboradores mostraron en 2018 que una red convolucional alcanza un 80 % con personas nuevas en este conjunto de datos; EEGNet, que uso yo, mejora ese resultado con muchos menos parámetros.",
+            "Su trabajo muestra que ajustar el modelo a cada persona mejora mucho el acierto, lo que propongo como línea futura para un wearable."
+          ],
+
+          cita: "H. Dose, J. S. Møller, H. K. Iversen y S. Puthusserypady, \"An end-to-end deep learning approach to MI-EEG signal classification for BCIs\", Expert Systems with Applications, vol. 114, pp. 532-542, 2018. DOI: 10.1016/j.eswa.2018.08.031."
+        }
+      },
+      {
+        id: "wang-2024",
+        titulo: "MI-BMInet",
+        autores: "Wang et al.",
+        anio: 2024,
+        tipo: "Artículo",
+        frase: "Red muy eficiente para microcontroladores con un ranking de sensores basado en los pesos de la propia red.",
+        etiquetas: ["selección de sensores", "ranking", "PhysioNet", "personas nuevas", "microcontroladores", "bajo consumo"],
+        estado: "completa",
+        controlOjos: "No se menciona",
+        ficha: {
+          tituloOriginal: "MI-BMInet: An Efficient Convolutional Neural Network for Motor Imagery Brain-Machine Interfaces With EEG Channel Selection",
+          autoresCompletos: "Xiaying Wang, Michael Hersche, Michele Magno, Luca Benini (ETH Zúrich)",
+          publicado: "IEEE Sensors Journal, vol. 24, n.º 6, pp. 8835-8847, 2024. DOI: 10.1109/JSEN.2024.3353146. Preprint: arXiv:2203.14592",
+          enlace: "https://doi.org/10.1109/JSEN.2024.3353146",
+          relevancia: "Muy alta: reducción de sensores con ranking en el mismo conjunto de datos",
+          enUnaFrase: "Una red aún más eficiente que EEGNet y un método para elegir automáticamente los sensores a partir de los pesos de la propia red, que mantiene el acierto con 6,4 veces menos sensores.",
+
+          objetivo: "Continuación de Wang et al. (2020): llevar la BCI a un microcontrolador de muy bajo consumo. Menos sensores significa menos electrónica y más batería.",
+          objetivoExplica: [
+            { t: "Microcontrolador de muy bajo consumo", d: "Un chip pequeño pensado para gastar muy poca energía, de forma que un dispositivo con batería pueda funcionar muchas horas." }
+          ],
+
+          pasos: [
+            "<strong>Red MI-BMInet:</strong> como EEGNet, pero aplica primero el filtrado espacial (mezcla de sensores) y después el temporal, lo que reduce memoria y cálculo.",
+            "<strong>Selección automática de sensores:</strong><ol class=\"sub\"><li>Entrenan la red con todos los sensores.</li><li>Para cada sensor calculan la norma L2 de sus pesos en la primera capa espacial (cuánto lo usa la red).</li><li>Ordenan los sensores de mayor a menor y se quedan con los N primeros.</li><li>Vuelven a entrenar solo con esos sensores.</li></ol>",
+            "<strong>Comparación:</strong> con selecciones manuales (montajes centrales, centrales más frontales, centrales más parietales y montajes repartidos).",
+            "<strong>Cuantización a 8 bits</strong> para ahorrar memoria (pérdida máxima de 0,4 puntos).",
+            "<strong>Datos:</strong> PhysioNet (105 personas, 64 sensores, ventanas de 3 s; 2 clases = izquierda/derecha, 3 = añade reposo, 4 = añade pies) y BCI Competition IV-2a (9 personas, 22 sensores).",
+            "<strong>Evaluación en PhysioNet:</strong> validación global con 5 pliegues por personas, repetida 5 veces (25 experimentos).",
+            "<strong>Hardware:</strong> implementación en dos procesadores de muy bajo consumo de la familia PULP (Mr. Wolf y Vega)."
+          ],
+          pasosExplica: [
+            { t: "Filtrado espacial y temporal", d: "El espacial mezcla los sensores entre sí; el temporal analiza cómo cambia la señal en el tiempo. Hacer primero la mezcla reduce muchos canales a pocos, y lo que viene después necesita menos cálculo." },
+            { t: "Norma L2 de los pesos", d: "Una forma de medir el «tamaño» total de los pesos que la red asigna a un sensor (raíz cuadrada de la suma de sus cuadrados). Si es grande, la red le da mucha importancia a ese sensor." },
+            { t: "Cuantización a 8 bits", d: "Guardar los números de la red con menos precisión (8 bits en lugar de 32). Ocupa unas cuatro veces menos memoria, a cambio de una pequeña pérdida de acierto." },
+            { t: "BCI Competition IV-2a", d: "Otro conjunto de datos público de imaginación motora, muy usado para comparar métodos." },
+            { t: "Validación repetida", d: "Repetir toda la validación cruzada varias veces con repartos distintos, para que el resultado no dependa de un reparto concreto." },
+            { t: "PULP", d: "Una familia de procesadores diseñados para gastar muy poca energía." }
+          ],
+
+          resultadosIntro: "Acierto (%) en PhysioNet con el modelo global, según el número de sensores elegidos con su ranking. La columna destacada es la de 2 clases y la fila destacada, el mejor equilibrio.",
+          tablas: [
+            {
+              titulo: "",
+              primeraColumna: "Sensores",
+              filaDestacada: 3,
+              filas: [
+                ["64 sensores", "82,79", "74,92", "65,62"],
+                ["38 sensores", "82,76", "74,93", "64,91"],
+                ["19 sensores", "82,78", "74,02", "63,69"],
+                ["10 sensores", "82,51", "71,55", "61,94"],
+                ["8 sensores", "81,60", "70,28", "60,71"],
+                ["3 sensores", "77,42", "61,66", "50,12"]
+              ]
+            }
+          ],
+          datosExtra: [
+            { t: "Mejor equilibrio (2 clases)", d: "10 sensores: 82,51 %, solo 0,28 puntos menos que con 64, con 6,4 veces menos sensores." },
+            { t: "Frente a la selección manual", d: "La selección automática supera de forma consistente a las selecciones manuales." },
+            { t: "En el procesador Vega", d: "Con 2 clases y 10 sensores: unos 2,95 ms y 30 µJ por decisión." },
+            { t: "Batería", d: "Estiman que pasaría de unas 3,8 h a unas 22 h al reducir sensores (con supuestos de consumo)." }
+          ],
+          grafica: {
+            tipo: "lineas",
+            titulo: "Acierto en 2 clases: ranking frente a montajes fijos",
+            nota: "MI-BMInet (sensores elegidos con su ranking) frente a los montajes fijos de Wang et al. (2020). El eje horizontal no es proporcional: cada punto es una configuración. El eje vertical empieza en el 50 % (azar).",
+            etiquetas: ["64", "38", "19", "10", "8", "3"],
+            series: [
+              { nombre: "MI-BMInet (ranking por pesos)", valores: [82.79, 82.76, 82.78, 82.51, 81.60, 77.42] },
+              { nombre: "Wang et al. 2020 (montajes fijos)", valores: [82.43, 81.86, 81.95, null, 78.07, null] }
+            ],
+            min: 50, max: 90, azar: 50,
+            ejeX: "Número de sensores"
+          },
+          resultadosExplica: [
+            { t: "µJ (microjulio)", d: "Unidad de energía: una millonésima de julio. Indica cuánta batería gasta cada decisión." },
+            { t: "ms (milisegundo)", d: "Una milésima de segundo. Es el tiempo que tarda el chip en dar cada respuesta." }
+          ],
+
+          lectura: [
+            "Hasta unos 10 sensores apenas se pierde acierto: confirma la redundancia entre sensores.",
+            "Con 8 sensores, elegirlos con un ranking (81,60 %) da más de 3 puntos más que un montaje fijo de casco comercial (78,07 % en Wang 2020).",
+            "Por debajo de 8 sensores el acierto cae con más rapidez."
+          ],
+
+          extra: [
+            {
+              id: "detalle",
+              titulo: "Un detalle muy importante",
+              aviso: true,
+              parrafos: [
+                "Los autores analizan los mapas de pesos de la red para ver en qué sensores se fija. En PhysioNet, la red da peso a C3 y C4 para distinguir izquierda y derecha, a Iz para el reposo y a Cz para los pies, pero también a F7 y F8 en todas las clases. Los propios autores reconocen que la actividad en F7 y F8 podría deberse a artefactos de músculos u ojos, o a la respuesta a la orden visual, y no a la imaginación motora.",
+                "Esto se refleja también en los sensores que elige su ranking. Por ejemplo, en uno de sus pliegues seleccionó AF8, F8, T8, C3, Cz, C2, CP2, CP5, F6 y T9: varios en la frente y los lados, lejos de la zona motora."
+              ],
+              sensoresTras: 1,
+              conclusion: "Un ranking basado en lo que usa la red puede elegir sensores que ayudan a acertar sin ser señal motora.",
+              sensores: [
+                { n: "AF8", motor: false }, { n: "F8", motor: false }, { n: "F6", motor: false },
+                { n: "T8", motor: false }, { n: "T9", motor: false },
+                { n: "C3", motor: true }, { n: "Cz", motor: true }, { n: "C2", motor: true },
+                { n: "CP2", motor: true }, { n: "CP5", motor: true }
+              ],
+              explica: [
+                { t: "Artefactos", d: "Señales eléctricas que no vienen del cerebro: parpadeos, movimientos de los ojos, tensión de los músculos de la cara o el cuello." },
+                { t: "Respuesta a la orden visual", d: "En PhysioNet, una señal en la pantalla indica qué mano imaginar. Ver esa señal ya provoca actividad cerebral, aunque no sea imaginación motora." }
+              ]
+            }
+          ],
+
+          comparacion: [
+            ["Objetivo", "Eficiencia energética en un microcontrolador", "Qué sensores y cuántos para un wearable de imaginación motora"],
+            ["Cómo se ordenan los sensores", "Por los pesos de la red entrenada (lo que la red usa)", "Por el criterio de Fisher en los ritmos mu y beta (lo que cambia en el cerebro)"],
+            ["Qué tipo de sensores elige", "Puede incluir sensores frontales y laterales", "Sensores motores y centro-parietales (C4, CP4 y CP6 en los 4 pliegues)"],
+            ["Ventana", "3 s", "2 s"],
+            ["Evaluación", "5 pliegues por personas × 5 repeticiones", "4 pliegues por personas con grupo de validación aparte"],
+            ["Resultado con 64 sensores, 2 clases", "82,79 %", "81,0 % ± 1,0 %"],
+            ["Sensores que faltan", "Se quitan", "Se comparan ceros, interpolación y quitarlos"],
+            ["Control de ojos y vista", "Lo mencionan como posible limitación", "Lo mido con experimentos de control"]
+          ],
+          comparacionExplica: [
+            { t: "Criterio de Fisher", d: "Mide lo bien que una característica separa dos clases: compara la distancia entre las medias con la dispersión dentro de cada clase." },
+            { t: "Centro-parietal", d: "La zona justo detrás de la franja motora (sensores CP). También participa en el control del movimiento." }
+          ],
+
+          meAporta: [
+            "Apoya mi idea central: elegir los sensores con datos funciona mejor que usar montajes fijos.",
+            "Apoya mi control de ojos: los propios autores reconocen que sus sensores frontales pueden reflejar ojos u orden visual.",
+            "Me permite justificar mi ranking: Fisher en mu y beta busca la señal motora, mientras que un ranking por pesos puede elegir sensores «oportunistas».",
+            "Referencia para la curva de degradación: sus 38, 19, 10 y 8 sensores frente a mis 32, 16 y 8.",
+            "Idea opcional: calcular el ranking por pesos de mis redes de la condición (a), sin entrenar nada nuevo, y compararlo con mi ranking de Fisher."
+          ],
+
+          limitaciones: [
+            "Su ranking por pesos puede elegir sensores influidos por ojos o la orden visual.",
+            "Dependen de órdenes visuales; un uso real necesitaría detectar cuándo empieza la imaginación sin orden.",
+            "Algunas cifras no coinciden entre texto, tablas y figuras del propio artículo.",
+            "Las estimaciones de batería se basan en supuestos de consumo."
+          ],
+
+          defensa: [
+            "MI-BMInet mantiene un 82,5 % con 10 sensores elegidos automáticamente, lo que confirma que se pueden quitar la mayoría de los sensores sin perder acierto.",
+            "Su ranking se basa en los pesos de la red y puede seleccionar sensores frontales asociados a los ojos, como reconocen sus autores; mi ranking se basa en la desincronización de los ritmos mu y beta, por lo que prioriza la actividad motora.",
+            "Con 8 sensores, elegirlos con un ranking mejora más de 3 puntos frente a un montaje fijo de casco comercial."
+          ],
+
+          cita: "X. Wang, M. Hersche, M. Magno y L. Benini, \"MI-BMInet: An Efficient Convolutional Neural Network for Motor Imagery Brain-Machine Interfaces With EEG Channel Selection\", IEEE Sensors Journal, vol. 24, n.º 6, pp. 8835-8847, 2024. DOI: 10.1109/JSEN.2024.3353146."
+        }
+      },
+      {
+        id: "strypsteen-2021",
+        titulo: "Selección de sensores aprendida por la red",
+        autores: "Strypsteen y Bertrand",
+        anio: 2021,
+        tipo: "Artículo",
+        frase: "La propia red aprende qué sensores usar (Gumbel-softmax).",
+        etiquetas: ["selección de sensores", "reducción de sensores"],
+        estado: "proximamente",
+        controlOjos: ""
+      },
+      {
+        id: "tveitstol-2024",
+        titulo: "Ceros frente a interpolación",
+        autores: "Tveitstøl et al.",
+        anio: 2024,
+        tipo: "Artículo",
+        frase: "Comparan rellenar con ceros o interpolar cuando faltan sensores en redes profundas.",
+        etiquetas: ["interpolación", "sensores que faltan"],
+        estado: "proximamente",
+        controlOjos: ""
+      },
+      {
+        id: "tuimebay-2026",
+        titulo: "Pocos sensores motores con EEGNet",
+        autores: "Tuimebay et al.",
+        anio: 2026,
+        tipo: "Artículo",
+        frase: "Configuraciones de pocos sensores motores con EEGNet en PhysioNet.",
+        etiquetas: ["EEGNet", "PhysioNet", "reducción de sensores"],
+        estado: "proximamente",
+        controlOjos: ""
+      },
+      {
+        id: "auditoria-github",
+        titulo: "Auditoría: ¿influyen los ojos en EEGNet?",
+        autores: "Repositorio en GitHub",
+        anio: null,
+        tipo: "Repositorio",
+        frase: "Posible influencia de los ojos en el acierto de EEGNet en PhysioNet. No revisado por pares.",
+        etiquetas: ["EEGNet", "PhysioNet", "señales no motoras"],
+        estado: "proximamente",
+        controlOjos: ""
+      },
+      {
+        id: "mcfarland-2000",
+        titulo: "Topografías de los ritmos mu y beta",
+        autores: "McFarland et al.",
+        anio: 2000,
+        tipo: "Artículo",
+        frase: "Dónde aparecen los ritmos mu y beta durante la imaginación motora. Es del laboratorio que grabó los datos de PhysioNet.",
+        etiquetas: ["ritmos mu y beta", "PhysioNet"],
+        estado: "proximamente",
+        controlOjos: ""
+      }
+    ];
+
+
+    /* =====================================================================
+       A partir de aquí no hace falta tocar nada para añadir trabajos.
+       ===================================================================== */
+
+    // ---------- Modo claro / oscuro (comparte la preferencia con el home) ----------
+    (function () {
+      var root = document.documentElement;
+      var icon = document.getElementById('themeIcon');
+      var label = document.getElementById('themeLabel');
+      var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+      function apply(t) {
+        root.setAttribute('data-theme', t);
+        icon.innerHTML = t === 'dark' ? SUN : MOON;
+        label.textContent = t === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      }
+      var saved = null;
+      try { saved = localStorage.getItem('tfg-theme'); } catch (e) {}
+      apply(saved === 'light' ? 'light' : 'dark');
+      document.getElementById('themeBtn').addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        apply(next);
+        try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    // ---------- Utilidades ----------
+    function norm(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    }
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function autoria(t) { return esc(t.autores) + (t.anio ? ', ' + t.anio : ''); }
+
+    function explica(items) {
+      if (!items || !items.length) return '';
+      return '<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl>' +
+        items.map(function (i) { return '<dt>' + esc(i.t) + '</dt><dd>' + esc(i.d) + '</dd>'; }).join('') +
+        '</dl></div></details>';
+    }
+
+    // ---------- Vista: lista ----------
+    var filtroEtiqueta = null;
+    var cardsEl = document.getElementById('cards');
+    var chipsEl = document.getElementById('chips');
+    var qEl = document.getElementById('q');
+    var countEl = document.getElementById('count');
+
+    function todasLasEtiquetas() {
+      var set = [];
+      TRABAJOS.forEach(function (t) {
+        t.etiquetas.forEach(function (e) { if (set.indexOf(e) < 0) set.push(e); });
+      });
+      return set.sort(function (a, b) { return a.localeCompare(b, 'es'); });
+    }
+
+    function pintarChips() {
+      var html = '<button class="chip' + (filtroEtiqueta === null ? ' active' : '') + '" data-tag="">Todas</button>';
+      todasLasEtiquetas().forEach(function (e) {
+        html += '<button class="chip' + (filtroEtiqueta === e ? ' active' : '') + '" data-tag="' + esc(e) + '">' + esc(e) + '</button>';
+      });
+      chipsEl.innerHTML = html;
+    }
+
+    function pintarTarjetas() {
+      var q = norm(qEl.value.trim());
+      var lista = TRABAJOS.filter(function (t) {
+        if (filtroEtiqueta && t.etiquetas.indexOf(filtroEtiqueta) < 0) return false;
+        if (!q) return true;
+        var texto = norm([t.titulo, t.autores, t.anio, t.tipo, t.frase, t.etiquetas.join(' ')].join(' '));
+        return texto.indexOf(q) >= 0;
+      });
+
+      countEl.textContent = lista.length === 1 ? '1 trabajo' : lista.length + ' trabajos';
+
+      if (!lista.length) {
+        cardsEl.innerHTML = '<p class="empty">No hay trabajos con ese filtro.</p>';
+        return;
+      }
+
+      cardsEl.innerHTML = lista.map(function (t) {
+        var completa = t.estado === 'completa';
+        var tag = completa ? 'a' : 'div';
+        var attrs = completa ? ' href="#' + esc(t.id) + '"' : ' aria-disabled="true"';
+        return '<' + tag + ' class="card' + (completa ? '' : ' soon') + '"' + attrs + '>' +
+          '<div class="card-top"><span class="type">' + esc(t.tipo) + '</span>' +
+          '<span class="estado ' + (completa ? 'ok">Ficha completa' : 'soon">Próximamente') + '</span></div>' +
+          '<h3>' + esc(t.titulo) + '</h3>' +
+          '<p class="who">' + autoria(t) + '</p>' +
+          '<p class="what">' + esc(t.frase) + '</p>' +
+          '<div class="tags">' + t.etiquetas.map(function (e) { return '<span class="tag">' + esc(e) + '</span>'; }).join('') + '</div>' +
+          '</' + tag + '>';
+      }).join('');
+    }
+
+    chipsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.chip');
+      if (!b) return;
+      filtroEtiqueta = b.getAttribute('data-tag') || null;
+      pintarChips();
+      pintarTarjetas();
+    });
+    qEl.addEventListener('input', pintarTarjetas);
+
+    // ---------- Gráficas (SVG, sin librerías) ----------
+    // tipo "barras" (por defecto) o "lineas".
+    // Admite una serie (valores) o varias (series: [{nombre, valores}]); en líneas, null = sin dato.
+    // azar: un número (línea en toda la gráfica) o una lista (una marca por grupo).
+    function grafica(g) {
+      var series = g.series || [{ nombre: null, valores: g.valores }];
+      var lineas = g.tipo === 'lineas';
+      var n = g.etiquetas.length, ns = series.length;
+      var W = 640, H = 300, L = 54, Rm = 16, T = 20, B = 46;
+      var min = g.min != null ? g.min : 50, max = g.max != null ? g.max : 90;
+      var paso = g.paso || 10;
+      var pw = W - L - Rm, ph = H - T - B;
+      var y = function (v) { return T + ph - (v - min) / (max - min) * ph; };
+      var slot = pw / n;
+      var fmt = function (v) { return v.toFixed(2).replace('.', ','); };
+
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(g.titulo) + '">';
+      for (var v = min; v <= max; v += paso) {
+        s += '<line class="gridl" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+        s += '<text class="lbl" x="' + (L - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + ' %</text>';
+      }
+      if (typeof g.azar === 'number') {
+        s += '<line class="chance" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(g.azar) + '" y2="' + y(g.azar) + '"/>';
+      }
+
+      if (lineas) {
+        var cxs = g.etiquetas.map(function (_, i) { return L + slot * i + slot / 2; });
+        series.forEach(function (se, k) {
+          var cls = k === 0 ? 'line-a' : 'line-b';
+          var pts = [];
+          se.valores.forEach(function (val, i) { if (val != null) pts.push([cxs[i], y(val), val, i]); });
+          s += '<polyline class="' + cls + '" points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+          pts.forEach(function (p) {
+            s += '<circle class="' + cls + '-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="5.5"><title>' +
+              esc(g.etiquetas[p[3]] + ' sensores' + (se.nombre ? ' · ' + se.nombre : '')) + ': ' + fmt(p[2]) + ' %</title></circle>';
+            var dy = k === 0 ? -12 : 22;
+            s += '<text class="val' + (k === 0 ? '' : ' val-b') + '" x="' + p[0] + '" y="' + (p[1] + dy) + '" text-anchor="middle">' + fmt(p[2]) + '</text>';
+          });
+        });
+        cxs.forEach(function (cx, i) {
+          s += '<text class="lbl" x="' + cx + '" y="' + (H - B + 20) + '" text-anchor="middle">' + esc(g.etiquetas[i]) + '</text>';
+        });
+      } else {
+        var groupW = Math.min(ns * 70, slot * 0.7);
+        var bw = groupW / ns - (ns > 1 ? 6 : 0);
+        for (var i = 0; i < n; i++) {
+          var cx = L + slot * i + slot / 2;
+          var x0 = cx - groupW / 2;
+          series.forEach(function (se, k) {
+            var val = se.valores[i];
+            var x = x0 + k * (groupW / ns) + (ns > 1 ? 3 : 0);
+            var cls = 'bar' + (ns > 1 ? (k === 0 ? '' : ' base') : (g.destacarPrimera && i === 0 ? ' base' : ''));
+            s += '<rect class="' + cls + '" x="' + x + '" y="' + y(val) + '" width="' + bw + '" height="' + (y(min) - y(val)) + '" rx="6"><title>' +
+              esc(g.etiquetas[i] + (se.nombre ? ' · ' + se.nombre : '')) + ': ' + fmt(val) + ' %</title></rect>';
+            s += '<text class="val" x="' + (x + bw / 2) + '" y="' + (y(val) - 8) + '" text-anchor="middle">' + fmt(val) + '</text>';
+          });
+          if (Array.isArray(g.azar)) {
+            var ya = y(g.azar[i]);
+            s += '<line class="chance" x1="' + (x0 - 8) + '" x2="' + (x0 + groupW + 8) + '" y1="' + ya + '" y2="' + ya + '"/>';
+          }
+          s += '<text class="lbl" x="' + cx + '" y="' + (H - B + 20) + '" text-anchor="middle">' + esc(g.etiquetas[i]) + '</text>';
+        }
+      }
+      if (g.ejeX) s += '<text class="lbl" x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(g.ejeX) + '</text>';
+      s += '</svg>';
+
+      var leyenda = '';
+      if (ns > 1) {
+        leyenda = '<div class="legend">' + series.map(function (se, k) {
+          return '<span><i class="sw' + (k === 0 ? '' : ' base') + (lineas ? ' sw-line' : '') + '"></i>' + esc(se.nombre) + '</span>';
+        }).join('') + (g.azar != null ? '<span><i class="sw chance-sw"></i>Nivel de azar</span>' : '') + '</div>';
+      }
+      return '<div class="chart"><h3>' + esc(g.titulo) + '</h3>' +
+        (g.nota ? '<p class="sub">' + esc(g.nota) + '</p>' : '') + leyenda + s + '</div>';
+    }
+
+    // ---------- Tabla de resultados ----------
+    function tablaResultados(tb) {
+      var cols = tb.columnas || ['2 clases', '3 clases', '4 clases'];
+      var hl = tb.destacar == null ? 0 : tb.destacar;   // índice de la columna destacada (-1 = ninguna)
+      var h = (tb.titulo ? '<h3>' + esc(tb.titulo) + '</h3>' : '') +
+        '<div class="table-wrap"><table><thead><tr><th>' + esc(tb.primeraColumna) + '</th>' +
+        cols.map(function (c, i) { return '<th class="num' + (i === hl ? ' hl' : '') + '">' + esc(c) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        tb.filas.map(function (r, fi) {
+          return '<tr' + (fi === tb.filaDestacada ? ' class="row-hl"' : '') + '><td>' + esc(r[0]) + '</td>' + r.slice(1).map(function (v, i) {
+            return '<td class="num' + (i === hl ? ' hl' : '') + '">' + esc(v) + ' %</td>';
+          }).join('') + '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+      return h;
+    }
+
+    function lista(items, cls) {
+      return '<ul class="points' + (cls ? ' ' + cls : '') + '">' + items.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    }
+
+    // ---------- Vista: ficha ----------
+    function pintarFicha(t) {
+      var f = t.ficha;
+      var secciones = [];   // [id, título, contenido]
+
+      secciones.push(['objetivo', 'Su objetivo', '<p>' + esc(f.objetivo) + '</p>' + explica(f.objetivoExplica)]);
+
+      secciones.push(['pasos', 'Qué hicieron, paso a paso',
+        '<ol class="steps">' + f.pasos.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ol>' +
+        explica(f.pasosExplica)]);
+
+      var res = f.resultadosIntro ? '<p>' + esc(f.resultadosIntro) + '</p>' : '';
+      f.tablas.forEach(function (tb) { res += tablaResultados(tb); });
+      if (f.resultadosNota) res += '<p class="t-caption">' + esc(f.resultadosNota) + '</p>';
+      if (f.datosExtra && f.datosExtra.length) {
+        res += '<div class="facts">' + f.datosExtra.map(function (d) {
+          return '<div class="fact"><b>' + esc(d.t) + '</b>' + esc(d.d) + '</div>';
+        }).join('') + '</div>';
+      }
+      if (f.grafica) res += grafica(f.grafica);
+      res += explica(f.resultadosExplica);
+      secciones.push(['resultados', 'Resultados', res]);
+
+      secciones.push(['lectura', 'Lectura de los resultados', lista(f.lectura)]);
+
+      (f.extra || []).forEach(function (x) {
+        var cuerpo = x.parrafos.map(function (p, i) {
+          var html = '<p>' + esc(p) + '</p>';
+          if (x.sensores && i === (x.sensoresTras || 0)) {
+            html += '<div class="sensor-chips">' + x.sensores.map(function (se) {
+              return '<span class="schip' + (se.motor ? ' motor' : ' fuera') + '">' + esc(se.n) + '</span>';
+            }).join('') + '</div><div class="legend"><span><i class="sw sw-motor"></i>Zona motora / centro-parietal</span><span><i class="sw sw-fuera"></i>Frente y lados</span></div>';
+          }
+          return html;
+        }).join('');
+        if (x.conclusion) cuerpo += '<p class="conclusion"><strong>Conclusión:</strong> ' + esc(x.conclusion) + '</p>';
+        if (x.aviso) cuerpo = '<div class="box aviso">' + cuerpo + '</div>';
+        secciones.push([x.id, x.titulo, cuerpo + explica(x.explica)]);
+      });
+
+      secciones.push(['comparacion', 'Comparación con mi TFG',
+        '<div class="table-wrap"><table class="compare"><thead><tr><th>Aspecto</th><th>' + esc(t.autores) + ' ' + (t.anio || '') + '</th><th>Mi TFG</th></tr></thead><tbody>' +
+        f.comparacion.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' + explica(f.comparacionExplica)]);
+
+      secciones.push(['aporta', 'Qué me aporta para mi TFG', lista(f.meAporta)]);
+      secciones.push(['limitaciones', 'Limitaciones y puntos críticos', '<div class="box crit">' + lista(f.limitaciones, 'crit') + '</div>']);
+      secciones.push(['defensa', 'Para la defensa',
+        '<div class="box defense">' + f.defensa.map(function (p) { return '<blockquote>«' + esc(p) + '»</blockquote>'; }).join('') + '</div>']);
+      secciones.push(['cita', 'Cómo citarlo',
+        '<div class="cite" id="citeText">' + esc(f.cita) + '</div><button class="copy-btn" id="copyBtn" type="button">Copiar cita</button>']);
+
+      var h = '<a class="back" href="#" id="backBtn">← Volver a la lista</a>';
+
+      h += '<header class="f-head">' +
+        '<p class="eyebrow">' + esc(t.tipo) + ' · ' + autoria(t) + '</p>' +
+        '<h1>' + esc(f.tituloOriginal) + '</h1>' +
+        '<p class="f-meta"><strong>Autores:</strong> ' + esc(f.autoresCompletos) + '</p>' +
+        (f.centros ? '<p class="f-meta"><strong>Centros:</strong> ' + esc(f.centros) + '</p>' : '') +
+        '<p class="f-meta"><strong>Publicado en:</strong> ' + esc(f.publicado) +
+        (f.enlace ? ' · <a href="' + esc(f.enlace) + '" target="_blank" rel="noopener">Ver el artículo</a>' : '') + '</p>' +
+        (f.versionPrevia ? '<p class="f-meta"><strong>Versión previa:</strong> ' + esc(f.versionPrevia) + '</p>' : '') +
+        '<div class="tags">' + t.etiquetas.map(function (e) { return '<span class="tag">' + esc(e) + '</span>'; }).join('') + '</div>' +
+        '<div class="relevance">✦ Relevancia: ' + esc(f.relevancia) + '</div>' +
+        '<p class="eye-check"><span>¿Controla los movimientos oculares?</span> <strong>' + (t.controlOjos ? esc(t.controlOjos) : 'Pendiente de revisar') + '</strong></p>' +
+        '</header>';
+
+      h += '<p class="f-oneliner">' + esc(f.enUnaFrase) + '</p>';
+
+      h += '<nav class="toc" aria-label="Índice de la ficha">' + secciones.map(function (x) {
+        return '<a href="#' + t.id + '/' + x[0] + '">' + x[1] + '</a>';
+      }).join('') + '</nav>';
+
+      secciones.forEach(function (x, i) {
+        h += '<section class="f-section" id="s-' + x[0] + '"><h2><span class="n">' + (i + 1) + '</span>' + x[1] + '</h2>' + x[2] + '</section>';
+      });
+
+      h += '<p style="margin-top:56px"><a class="back" href="#">← Volver a la lista</a></p>';
+
+      document.getElementById('fichaBody').innerHTML = h;
+
+      document.getElementById('copyBtn').addEventListener('click', function () {
+        var btn = this;
+        var txt = document.getElementById('citeText').textContent;
+        function ok() { btn.textContent = 'Copiada ✓'; setTimeout(function () { btn.textContent = 'Copiar cita'; }, 1800); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(ok, function () {});
+        }
+      });
+    }
+
+    // ---------- Navegación por el hash de la URL ----------
+    // #wang-2020             → abre la ficha
+    // #wang-2020/resultados  → abre la ficha y baja a esa parte
+    var ultimaFicha = null;
+    function router() {
+      var hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+      var partes = hash.split('/');
+      var t = TRABAJOS.filter(function (x) { return x.id === partes[0] && x.estado === 'completa'; })[0];
+
+      if (t) {
+        if (ultimaFicha !== t.id) { pintarFicha(t); ultimaFicha = t.id; }
+        document.getElementById('lista').hidden = true;
+        document.getElementById('ficha').hidden = false;
+        document.title = t.autores + ' ' + (t.anio || '') + ' · Trabajos parecidos';
+        if (partes[1]) {
+          var el = document.getElementById('s-' + partes[1]);
+          if (el) el.scrollIntoView();
+        } else {
+          window.scrollTo(0, 0);
+        }
+      } else {
+        document.getElementById('ficha').hidden = true;
+        document.getElementById('lista').hidden = false;
+        document.title = 'Trabajos parecidos · TFG EEG wearable';
+        if (ultimaFicha) {
+          var card = document.querySelector('a.card[href="#' + ultimaFicha + '"]');
+          ultimaFicha = null;
+          if (card) card.scrollIntoView({ block: 'center' });
+        }
+      }
+    }
+    window.addEventListener('hashchange', router);
+
+    pintarChips();
+    pintarTarjetas();
+    router();
+  </script>
+</body>
+</html>

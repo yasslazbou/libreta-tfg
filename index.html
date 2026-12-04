@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TFG · Topología de sensores EEG para wearables</title>
+  <meta name="description" content="Trabajo Fin de Grado (UPCT): cuántos sensores de EEG hacen falta, y dónde, para reconocer la imaginación motora de las manos.">
+
+  <!-- Única dependencia externa: tipografías de Google Fonts (si no cargan, se usan las del sistema) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       COLORES (modo oscuro por defecto, modo claro abajo)
+       ========================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg: #170f15;
+      --bg-alt: #1d131b;
+      --surface: #241820;
+      --surface-2: #2f1f2a;
+      --border: #48303f;
+      --text: #fbeef4;
+      --text-muted: #cfafbf;
+      --accent: #ff8fb8;        /* rosa: textos y enlaces */
+      --accent-fill: #d6467f;   /* rosa intenso: rellenos */
+      --accent-soft: rgba(255, 143, 184, 0.15);
+      --glow: rgba(255, 105, 165, 0.22);
+      --ok: #8fd6b0;
+      --ok-soft: rgba(143, 214, 176, 0.14);
+      --wip: #f3c27a;
+      --wip-soft: rgba(243, 194, 122, 0.14);
+      --head-skin: #2a1c25;
+      --dot: #745a6b;
+    }
+
+    [data-theme="light"] {
+      --bg: #fff6f9;
+      --bg-alt: #fdebf2;
+      --surface: #ffffff;
+      --surface-2: #fff0f5;
+      --border: #f2cfdd;
+      --text: #2b1621;
+      --text-muted: #775265;
+      --accent: #c2185b;
+      --accent-fill: #d23c78;
+      --accent-soft: rgba(214, 60, 122, 0.10);
+      --glow: rgba(255, 120, 175, 0.28);
+      --ok: #2c7a51;
+      --ok-soft: rgba(44, 122, 81, 0.10);
+      --wip: #8a5a12;
+      --wip-soft: rgba(176, 120, 30, 0.12);
+      --head-skin: #fff3f7;
+      --dot: #dcb4c5;
+    }
+
+    /* =========================================================
+       BASE
+       ========================================================= */
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      transition: background 0.25s, color 0.25s;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    a { color: var(--accent); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 88px 0; }
+    section:nth-of-type(even) { background: var(--bg-alt); }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+    .eyebrow::before { content: "✦ "; }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      margin: 0 0 16px;
+    }
+
+    .section-intro {
+      max-width: 680px;
+      color: var(--text-muted);
+      margin: 0 0 48px;
+    }
+
+    /* =========================================================
+       BARRA SUPERIOR
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+    }
+
+    .brand {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+
+    .topnav {
+      display: flex;
+      gap: 22px;
+      font-size: 0.9rem;
+    }
+    .topnav a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .topnav a:hover { color: var(--text); }
+
+    .theme-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn svg { width: 16px; height: 16px; }
+
+    @media (max-width: 860px) {
+      .topnav { display: none; }
+    }
+
+    /* =========================================================
+       CABECERA (HERO)
+       ========================================================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 0 88px;
+      background:
+        radial-gradient(circle at 85% 20%, var(--glow), transparent 45%),
+        radial-gradient(circle at 5% 90%, var(--accent-soft), transparent 40%);
+    }
+    .hero .wrap { position: relative; z-index: 1; }
+
+    /* Brillitos decorativos */
+    .sparkle {
+      position: absolute;
+      color: var(--accent);
+      opacity: 0.55;
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+      font-weight: 400;
+      color: var(--text-muted);
+      margin: 0 0 28px;
+    }
+
+    .question {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.2;
+      font-weight: 600;
+      margin: 0 0 24px;
+      padding-left: 22px;
+      border-left: 4px solid var(--accent-fill);
+    }
+    .question em { font-style: italic; color: var(--accent); }
+
+    .hero-context {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 0 32px;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn {
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent-fill);
+      border-color: var(--accent-fill);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.12); border-color: var(--accent-fill); }
+
+    .meta-line {
+      margin-top: 36px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Ilustración de la cabeza */
+    .head-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 20px 16px;
+      box-shadow: 0 0 0 1px var(--accent-soft), 0 20px 60px -20px var(--glow);
+    }
+    .head-card svg { display: block; width: 100%; height: auto; }
+
+    .head-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .head-legend i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    .head-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .head-tools label { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .head-tools input { accent-color: var(--accent-fill); }
+
+    .electrode { transition: r 0.15s; cursor: default; }
+    .electrode:hover { r: 9; }
+    .elabel {
+      font-family: "Public Sans", sans-serif;
+      font-size: 8.5px;
+      fill: var(--text-muted);
+      text-anchor: middle;
+      pointer-events: none;
+    }
+    .elabel.key { font-size: 11px; font-weight: 600; fill: var(--text); }
+    .labels-hidden .elabel:not(.key) { display: none; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+      .head-card { max-width: 460px; }
+    }
+
+    /* =========================================================
+       "¿QUÉ SIGNIFICA ESTO?" (desplegables)
+       ========================================================= */
+    details.explain {
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+    details.explain summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 500;
+      list-style: none;
+      user-select: none;
+    }
+    details.explain summary::-webkit-details-marker { display: none; }
+    details.explain summary::before {
+      content: "?";
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+    }
+    details.explain[open] summary::before { content: "–"; }
+    details.explain .explain-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: 8px;
+      color: var(--text);
+    }
+    details.explain .explain-body p { margin: 0 0 8px; }
+    details.explain .explain-body p:last-child { margin-bottom: 0; }
+
+    .term { font-weight: 600; }
+
+    /* =========================================================
+       TARJETAS GENÉRICAS
+       ========================================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .card h3 { font-size: 1.25rem; margin: 0 0 12px; }
+    .card p { margin: 0; color: var(--text-muted); }
+
+    .card-num {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    /* =========================================================
+       LA IDEA EN SENCILLO (pasos con icono)
+       ========================================================= */
+    .idea-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 880px;
+    }
+
+    .idea {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 24px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .idea-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+    }
+    .idea-icon svg { width: 68px; height: 68px; }
+
+    .idea h3 { font-size: 1.2rem; margin: 2px 0 8px; }
+    .idea h3 small {
+      font-family: "Public Sans", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .idea p { margin: 0; color: var(--text-muted); }
+
+    @media (max-width: 600px) {
+      .idea { grid-template-columns: 1fr; }
+      .idea-icon { width: 72px; height: 72px; }
+      .idea-icon svg { width: 52px; height: 52px; }
+    }
+
+    /* Iconos SVG: colores que cambian con el tema */
+    .ic-stroke { stroke: var(--text-muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ic-accent { stroke: var(--accent); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ic-fill { fill: var(--accent-fill); }
+    .ic-fill-muted { fill: var(--dot); }
+
+    /* =========================================================
+       CÓMO LO ABORDO (diagrama de pasos)
+       ========================================================= */
+    .pipeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      counter-reset: paso;
+    }
+
+    .pipeline li {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px 16px;
+      counter-increment: paso;
+    }
+
+    .pipeline li::before {
+      content: counter(paso);
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 12px;
+      border-radius: 50%;
+      background: var(--accent-fill);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Flechas entre pasos */
+    .pipeline li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 34px;
+      right: -12px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      transform: rotate(45deg);
+      z-index: 2;
+    }
+
+    .pipeline h3 {
+      font-family: "Public Sans", sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+    .pipeline p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+    .pipeline details.explain { font-size: 0.82rem; }
+
+    @media (max-width: 1000px) {
+      .pipeline { grid-template-columns: repeat(3, 1fr); }
+      .pipeline li:nth-child(3)::after { display: none; }
+    }
+    @media (max-width: 640px) {
+      .pipeline { grid-template-columns: 1fr; }
+      .pipeline li:not(:last-child)::after {
+        top: auto;
+        bottom: -12px;
+        right: 50%;
+        transform: rotate(135deg);
+        display: block;
+      }
+    }
+
+    .callout {
+      margin-top: 32px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 20px 24px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      max-width: 880px;
+    }
+    .callout svg { flex-shrink: 0; width: 28px; height: 28px; margin-top: 2px; }
+    .callout p { margin: 0; }
+    .callout + .callout { margin-top: 16px; }
+
+    /* Bloques de método (selección de sensores y control ocular) */
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 32px;
+      max-width: 1120px;
+    }
+    @media (max-width: 860px) { .method-grid { grid-template-columns: 1fr; } }
+    .method-grid .card p { color: var(--text-muted); margin: 0 0 12px; }
+    .method-list { margin: 0; padding: 0; list-style: none; }
+    .method-list li {
+      position: relative;
+      padding: 8px 0 8px 24px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+    .method-list li:first-child { border-top: none; }
+    .method-list li::before { content: "✦"; position: absolute; left: 0; top: 9px; font-size: 0.8rem; color: var(--accent); }
+    .method-list strong { color: var(--text); font-weight: 600; }
+    .prop-tag { font-family: "Public Sans", sans-serif; font-size: 0.78rem; color: var(--wip); }
+    .more-link { margin: 12px 0 0 !important; font-size: 0.9rem; }
+
+    /* =========================================================
+       QUÉ APORTA
+       ========================================================= */
+    .contrib .card { border-top: 3px solid var(--accent-fill); }
+
+    /* =========================================================
+       SECCIONES (navegación)
+       ========================================================= */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 1000px) { .nav-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .nav-grid { grid-template-columns: 1fr; } }
+
+    .nav-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .nav-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .nav-card h3 { font-size: 1.12rem; margin: 0; }
+    .nav-card p { margin: 0; font-size: 0.9rem; color: var(--text-muted); flex-grow: 1; }
+
+    .nav-card .go {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .estado {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .estado.disponible { color: var(--ok); background: var(--ok-soft); }
+    .estado.construccion { color: var(--wip); background: var(--wip-soft); }
+
+    /* =========================================================
+       PIE
+       ========================================================= */
+    footer {
+      padding: 48px 0 56px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-grid h4 {
+      margin: 0 0 6px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .footer-grid p { margin: 0; color: var(--text); }
+    .footer-note { margin-top: 32px; font-size: 0.8rem; }
+
+    /* Accesibilidad: foco visible con teclado */
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* =========================================================
+       TOQUE 2000 (Y2K): holográfico, brillos y botones glossy
+       ========================================================= */
+    :root,
+    [data-theme="dark"] {
+      --holo: linear-gradient(120deg, #ff9ad5, #c9a7ff, #9fd8ff, #ffd1ec, #ff9ad5);
+      --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff8fb8' fill-opacity='0.18'%3E%3Cpath d='M20 14l1.5 4.5L26 20l-4.5 1.5L20 26l-1.5-4.5L14 20l4.5-1.5z'/%3E%3Cpath d='M85 70l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='60' cy='100' r='1.2'/%3E%3Ccircle cx='100' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    [data-theme="light"] {
+      --holo: linear-gradient(120deg, #d23c78, #8a4fd6, #2f8fd1, #d23c78);
+      --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23d23c78' fill-opacity='0.14'%3E%3Cpath d='M20 14l1.5 4.5L26 20l-4.5 1.5L20 26l-1.5-4.5L14 20l4.5-1.5z'/%3E%3Cpath d='M85 70l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='60' cy='100' r='1.2'/%3E%3Ccircle cx='100' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    ::selection { background: var(--accent-fill); color: #fff; }
+
+    /* Barra de desplazamiento rosa */
+    html { scrollbar-color: var(--accent-fill) var(--bg); }
+    ::-webkit-scrollbar { width: 11px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-fill); border-radius: 999px; border: 3px solid var(--bg); }
+
+    /* Texto holográfico */
+    .brand {
+      background: var(--holo);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: holo-move 8s linear infinite;
+    }
+    .brand span { color: transparent; }
+    .brand::after { content: " ✧"; -webkit-text-fill-color: var(--accent); }
+
+    @keyframes holo-move {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* Fondo con estrellitas en la cabecera */
+    .hero, .page-head {
+      background-image:
+        radial-gradient(circle at 85% 20%, var(--glow), transparent 45%),
+        radial-gradient(circle at 5% 90%, var(--accent-soft), transparent 40%),
+        var(--stars);
+    }
+
+    /* Brillos que parpadean */
+    .sparkle { animation: twinkle 3.2s ease-in-out infinite; }
+    .sparkle:nth-of-type(2) { animation-delay: 0.8s; }
+    .sparkle:nth-of-type(3) { animation-delay: 1.6s; }
+    .sparkle:nth-of-type(4) { animation-delay: 2.4s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85) rotate(0deg); }
+      50%      { opacity: 0.9;  transform: scale(1.15) rotate(20deg); }
+    }
+
+    /* Títulos de sección con estrellita */
+    .section-title::after, .page-head h1::after {
+      content: " ✧";
+      font-size: 0.6em;
+      vertical-align: 0.4em;
+      color: var(--accent);
+    }
+
+    /* Botones glossy tipo píldora */
+    .btn, .back, .theme-btn, .copy-btn { border-radius: 999px; }
+    .btn-primary {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      border: 1px solid #b82f68;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 22px -8px var(--glow);
+      text-shadow: 0 1px 0 rgba(120, 20, 60, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: #b82f68; }
+    .theme-btn, .btn:not(.btn-primary), .back, .chip:not(.active) {
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%);
+    }
+    .chip.active {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* Borde holográfico */
+    .head-card, .f-oneliner, .box.defense {
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--holo) border-box;
+      background-size: 100% 100%, 300% 100%;
+      animation: holo-border 10s linear infinite;
+    }
+    .f-oneliner { border-left-width: 4px; }
+    @keyframes holo-border {
+      0%   { background-position: 0 0, 0% 50%; }
+      100% { background-position: 0 0, 300% 50%; }
+    }
+
+    /* Tarjetas: borde holográfico al pasar el ratón */
+    .nav-card:hover, a.card:hover {
+      border-color: transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--holo) border-box;
+    }
+
+    /* Etiqueta de relevancia brillante */
+    .relevance {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px -8px var(--glow);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand, .sparkle, .head-card, .f-oneliner, .box.defense { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================== BARRA SUPERIOR ===================== -->
+  <header class="topbar">
+    <div class="wrap">
+      <a href="#inicio" class="brand">TFG <span>·</span> EEG wearable</a>
+      <nav class="topnav" aria-label="Apartados de esta página">
+        <a href="#problema">El problema</a>
+        <a href="#idea">La idea</a>
+        <a href="#enfoque">Cómo lo abordo</a>
+        <a href="#aportes">Qué aporta</a>
+        <a href="#secciones">Secciones</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <span id="themeLabel">Modo claro</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="inicio">
+
+    <!-- ===================== 1. CABECERA ===================== -->
+    <div class="hero">
+      <span class="sparkle" aria-hidden="true" style="top:48px; left:46%; font-size:22px">✦</span>
+      <span class="sparkle" aria-hidden="true" style="top:120px; right:5%; font-size:14px">✧</span>
+      <span class="sparkle" aria-hidden="true" style="bottom:70px; left:3%; font-size:18px">✦</span>
+      <span class="sparkle" aria-hidden="true" style="bottom:40px; right:40%; font-size:12px">✧</span>
+      <div class="wrap hero-grid">
+
+        <div>
+          <p class="eyebrow">Trabajo Fin de Grado · UPCT · Curso 2026-2027</p>
+          <h1>Optimización de la topología de sensores EEG para dispositivos wearables mediante aprendizaje profundo (EEGNet)</h1>
+
+          <p class="question">¿<em>Cuántos sensores</em>, y <em>cuáles</em>, hacen falta para reconocer si alguien imagina mover la mano izquierda o la derecha sin perder demasiado acierto?</p>
+
+          <p class="hero-context">
+            Este trabajo estudia qué sensores de un gorro de EEG de laboratorio se pueden quitar, y cuántos,
+            sin que una red neuronal pierda la capacidad de reconocer cuándo alguien imagina mover la mano
+            izquierda o la derecha.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#idea">Empezar por la idea</a>
+            <a class="btn" href="#secciones">Ir a las secciones</a>
+          </div>
+
+          <p class="meta-line">Yassmine Lazaar Boumahdi · Dpto. de Electrónica, Tecnología de Computadores y Proyectos</p>
+        </div>
+
+        <!-- Ilustración: cabeza vista desde arriba con los 64 sensores -->
+        <figure class="head-card" style="margin:0">
+          <svg id="headSvg" viewBox="0 0 420 430" role="img" aria-labelledby="headTitle headDesc">
+            <title id="headTitle">Cabeza vista desde arriba con 64 sensores de EEG</title>
+            <desc id="headDesc">Esquema de un gorro de EEG de 64 sensores visto desde arriba, con la nariz hacia arriba. Los sensores de la franja central, sobre la zona motora, están resaltados; C3 y C4 quedan sobre las zonas que controlan las manos.</desc>
+          </svg>
+          <div class="head-legend">
+            <span><i style="background:var(--dot)"></i>Sensor (sistema 10-10)</span>
+            <span><i style="background:var(--accent-soft);border:2px solid var(--accent)"></i>Zona sensoriomotora</span>
+            <span><i style="background:var(--accent-fill)"></i>C3 y C4: zona de las manos</span>
+          </div>
+          <div class="head-tools">
+            <span>Vista desde arriba · nariz hacia arriba</span>
+            <label><input type="checkbox" id="toggleLabels"> Mostrar nombres</label>
+          </div>
+        </figure>
+
+      </div>
+    </div>
+
+    <!-- ===================== 2. EL PROBLEMA ===================== -->
+    <section id="problema">
+      <div class="wrap">
+        <p class="eyebrow">Por qué importa</p>
+        <h2 class="section-title">El problema</h2>
+        <p class="section-intro">
+          Controlar un dispositivo con la actividad del cerebro ya es posible en el laboratorio.
+          El reto es llevarlo a la vida diaria con un equipo sencillo.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>Controlar dispositivos con el cerebro</h3>
+            <p>
+              Las <span class="term">interfaces cerebro-computador (BCI)</span> convierten la actividad cerebral
+              en órdenes para un dispositivo. Son especialmente útiles para personas que no pueden moverse.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>BCI</strong> (del inglés <em>Brain-Computer Interface</em>): un sistema que mide la actividad del cerebro, la interpreta con un programa y la convierte en una orden, sin pasar por los músculos.</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>El EEG de laboratorio no sale del laboratorio</h3>
+            <p>
+              Los equipos de <span class="term">EEG</span> de investigación usan gorros de 64 sensores: caros,
+              incómodos y lentos de colocar. Para usar una BCI en el día a día hacen falta dispositivos
+              portátiles (<span class="term">wearables</span>) con pocos sensores.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>EEG</strong> (electroencefalografía): técnica que registra la actividad eléctrica del cerebro con sensores apoyados en el cuero cabelludo.</p>
+                <p><strong>Wearable</strong>: dispositivo pensado para llevarse puesto, como un reloj inteligente o, en este caso, un gorro o diadema ligera.</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="card">
+            <div class="card-num">03</div>
+            <h3>Los cascos comerciales no miran donde hace falta</h3>
+            <p>
+              Los cascos de EEG comerciales con pocos sensores no están pensados para la
+              <span class="term">imaginación motora</span>: muchos ni siquiera tienen sensores sobre
+              la zona del cerebro que controla las manos.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>Imaginación motora</strong>: imaginar un movimiento (por ejemplo, cerrar la mano) sin llegar a hacerlo. Aun así, el cerebro activa de forma parecida las zonas que lo controlarían.</p>
+              </div>
+            </details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. LA IDEA EN SENCILLO ===================== -->
+    <section id="idea">
+      <div class="wrap">
+        <p class="eyebrow">La idea en sencillo</p>
+        <h2 class="section-title">Las cinco ideas de las que parte todo</h2>
+        <p class="section-intro">
+          Lo que tuve que tener claro antes de tocar una línea de código.
+        </p>
+
+        <div class="idea-list">
+
+          <!-- Idea 1 -->
+          <article class="idea">
+            <div class="idea-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <circle class="ic-stroke" cx="32" cy="34" r="20"/>
+                <path class="ic-stroke" d="M28 14 L32 8 L36 14"/>
+                <circle class="ic-fill" cx="32" cy="24" r="3"/>
+                <circle class="ic-fill" cx="22" cy="34" r="3"/>
+                <circle class="ic-fill" cx="42" cy="34" r="3"/>
+                <circle class="ic-fill" cx="32" cy="44" r="3"/>
+                <path class="ic-accent" d="M4 58 q3 -6 6 0 t6 0 t6 0 t6 0" />
+              </svg>
+            </div>
+            <div>
+              <h3><small>Idea 1</small>El EEG escucha al cerebro desde fuera</h3>
+              <p>
+                Los sensores sobre el cuero cabelludo recogen la actividad eléctrica del cerebro, sin cirugía.
+                Cada uno capta, sobre todo, lo que pasa justo debajo.
+              </p>
+              <details class="explain">
+                <summary>¿Qué significa esto?</summary>
+                <div class="explain-body">
+                  <p>Las neuronas se comunican con pequeñas corrientes eléctricas. Cuando muchas trabajan a la vez, la suma es lo bastante grande para medirse desde fuera de la cabeza. A cada sensor también se le llama <strong>electrodo</strong> o <strong>canal</strong>.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- Idea 2 -->
+          <article class="idea">
+            <div class="idea-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <path class="ic-accent" d="M4 32 q4 -16 8 0 t8 0 t8 0" />
+                <path class="ic-stroke" d="M32 32 h4 M34 29 l3 3 l-3 3" />
+                <path class="ic-accent" d="M40 32 q3 -5 5 0 t5 0 t5 0 t5 0" opacity="0.7"/>
+              </svg>
+            </div>
+            <div>
+              <h3><small>Idea 2</small>Imaginar un movimiento cambia el ritmo del cerebro</h3>
+              <p>
+                En reposo, la zona motora oscila con el <span class="term">ritmo mu</span> (8-13 Hz) y el
+                <span class="term">ritmo beta</span> (13-30 Hz). Al imaginar que muevo una mano, se debilitan:
+                esa es la huella que busco.
+              </p>
+              <details class="explain">
+                <summary>¿Qué significa esto?</summary>
+                <div class="explain-body">
+                  <p><strong>Hz (hercio)</strong>: número de veces por segundo que se repite una oscilación. 10 Hz son diez ciclos por segundo.</p>
+                  <p><strong>Ritmos mu y beta</strong>: oscilaciones que aparecen sobre la zona motora del cerebro. Cuando la zona se pone a "trabajar" (al mover o imaginar mover una parte del cuerpo), pierden fuerza. Esa bajada es la huella que se busca en la señal.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- Idea 3 -->
+          <article class="idea">
+            <div class="idea-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <path class="ic-stroke" d="M31 10 a18 20 0 0 0 0 40 z"/>
+                <path class="ic-stroke" d="M33 10 a18 20 0 0 1 0 40 z"/>
+                <path class="ic-accent" d="M20 30 L46 56"/>
+                <path class="ic-accent" d="M44 30 L18 56"/>
+                <text x="10" y="62" font-size="9" font-weight="700" fill="var(--text-muted)" font-family="sans-serif">I</text>
+                <text x="50" y="62" font-size="9" font-weight="700" fill="var(--text-muted)" font-family="sans-serif">D</text>
+              </svg>
+            </div>
+            <div>
+              <h3><small>Idea 3</small>El cerebro está cruzado</h3>
+              <p>
+                La mano derecha la controla el hemisferio izquierdo y la izquierda, el derecho.
+                La diferencia entre un lado y otro de la cabeza es lo que permite saber qué mano es.
+              </p>
+              <details class="explain">
+                <summary>¿Qué significa esto?</summary>
+                <div class="explain-body">
+                  <p><strong>Hemisferio</strong>: cada una de las dos mitades del cerebro, izquierda y derecha. Esta diferencia entre lados es lo que permite distinguir una mano de la otra.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- Idea 4 -->
+          <article class="idea">
+            <div class="idea-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <g class="ic-stroke" stroke-width="1.2">
+                  <path d="M12 16 L32 12 M12 16 L32 32 M12 16 L32 52 M12 32 L32 12 M12 32 L32 32 M12 32 L32 52 M12 48 L32 12 M12 48 L32 32 M12 48 L32 52"/>
+                  <path d="M32 12 L52 24 M32 32 L52 24 M32 52 L52 24 M32 12 L52 42 M32 32 L52 42 M32 52 L52 42"/>
+                </g>
+                <circle class="ic-fill-muted" cx="12" cy="16" r="4"/>
+                <circle class="ic-fill-muted" cx="12" cy="32" r="4"/>
+                <circle class="ic-fill-muted" cx="12" cy="48" r="4"/>
+                <circle class="ic-fill-muted" cx="32" cy="12" r="4"/>
+                <circle class="ic-fill-muted" cx="32" cy="32" r="4"/>
+                <circle class="ic-fill-muted" cx="32" cy="52" r="4"/>
+                <circle class="ic-fill" cx="52" cy="24" r="5"/>
+                <circle class="ic-fill" cx="52" cy="42" r="5"/>
+              </svg>
+            </div>
+            <div>
+              <h3><small>Idea 4</small>Una red neuronal aprende a reconocerlo</h3>
+              <p>
+                Le doy a una <span class="term">red neuronal</span> muchos ejemplos de EEG etiquetados
+                con su mano, y aprende a reconocerla en señales que no ha visto.
+              </p>
+              <details class="explain">
+                <summary>¿Qué significa esto?</summary>
+                <div class="explain-body">
+                  <p><strong>Red neuronal</strong>: un programa que aprende a partir de ejemplos en lugar de seguir reglas escritas a mano. Ajusta poco a poco sus parámetros internos hasta acertar cada vez más.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- Idea 5 -->
+          <article class="idea">
+            <div class="idea-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <circle cx="24" cy="30" r="15" fill="var(--accent-fill)" opacity="0.35"/>
+                <circle cx="38" cy="30" r="15" fill="var(--accent-fill)" opacity="0.35"/>
+                <circle cx="31" cy="42" r="15" fill="var(--accent-fill)" opacity="0.35"/>
+                <circle class="ic-fill-muted" cx="24" cy="30" r="3"/>
+                <circle class="ic-fill-muted" cx="38" cy="30" r="3"/>
+                <circle class="ic-fill-muted" cx="31" cy="42" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <h3><small>Idea 5</small>El cráneo emborrona la señal</h3>
+              <p>
+                Antes de llegar a los sensores, la señal atraviesa líquido, hueso y piel, y se reparte.
+                Sensores vecinos acaban captando casi lo mismo: 64 sensores no son 64 informaciones distintas.
+                De ahí sale la intuición del TFG: debería poder quitar buena parte.
+              </p>
+              <details class="explain">
+                <summary>¿Qué significa esto?</summary>
+                <div class="explain-body">
+                  <p>A este efecto se le llama <strong>conducción de volumen</strong>. Es como escuchar una conversación desde la habitación de al lado: el sonido llega, pero mezclado y sin detalle. Dos sensores cercanos "oyen" casi la misma mezcla.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. CÓMO LO ABORDO ===================== -->
+    <section id="enfoque">
+      <div class="wrap">
+        <p class="eyebrow">Visión general</p>
+        <h2 class="section-title">Cómo lo abordo</h2>
+        <p class="section-intro">
+          El trabajo sigue una cadena de cinco pasos, desde los datos originales hasta la comparación final.
+          El detalle de cada uno está en sus secciones.
+        </p>
+
+        <ol class="pipeline">
+          <li>
+            <h3>Datos públicos</h3>
+            <p>Grabaciones de EEG de PhysioNet, con 64 sensores, de personas que imaginaban mover una mano.</p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body"><p>Un <strong>conjunto de datos público</strong> es una colección de grabaciones que otros investigadores publican para que cualquiera pueda usarlas.</p></div>
+            </details>
+          </li>
+          <li>
+            <h3>Red EEGNet</h3>
+            <p>Aprende a distinguir la mano izquierda de la derecha.</p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body"><p><strong>EEGNet</strong> es una red neuronal pequeña diseñada específicamente para señales de EEG.</p></div>
+            </details>
+          </li>
+          <li>
+            <h3>Ordenar los sensores</h3>
+            <p>Según lo bien que distinguen izquierda y derecha (criterio de Fisher en las bandas mu y beta).</p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body"><p>Se mide en cada sensor cuánto cambian los ritmos mu y beta entre una mano y la otra. Los que más cambian quedan arriba en la lista.</p></div>
+            </details>
+          </li>
+          <li>
+            <h3>Construir gorros reducidos</h3>
+            <p>De 8, 16 y 32 sensores, siguiendo ese orden.</p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body"><p>Cada "gorro" es una <strong>topología</strong>: un conjunto concreto de sensores en unas posiciones concretas, la misma para todas las personas.</p></div>
+            </details>
+          </li>
+          <li>
+            <h3>Comparar cuatro formas de usarlos</h3>
+            <p>Distintas maneras de trabajar con un gorro al que le faltan sensores.</p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body"><p>Por ejemplo, rellenar con ceros los sensores que faltan, reconstruirlos a partir de los vecinos (<strong>interpolación</strong>) o entrenar la red solo con los sensores del gorro. El detalle está en <a href="experimentos.html">Experimentos</a>.</p></div>
+            </details>
+          </li>
+        </ol>
+
+        <div class="method-grid">
+          <article class="card" id="seleccion">
+            <div class="card-num">Decisiones clave · <span class="prop-tag">propuesta, pendiente de confirmar con el director</span></div>
+            <h3>Cómo elijo los sensores</h3>
+            <ul class="method-list">
+              <li>
+                <strong>Los ordeno con el criterio de Fisher</strong>, aplicado a la potencia de la señal en las bandas
+                mu (8-13 Hz) y beta (13-30 Hz): cuanto mejor separa un sensor la mano izquierda de la derecha, más arriba queda.
+              </li>
+              <li>
+                <strong>Los elijo por parejas simétricas</strong>, por ejemplo C3 con C4 o CP3 con CP4. Imaginar el movimiento
+                de una mano activa el hemisferio contrario, así que el gorro necesita sensores en los dos lados para poder comparar.
+              </li>
+              <li>
+                <strong>Excluyo los sensores próximos a los ojos</strong> (Fp1, Fpz, Fp2, AF7, AF3, AFz, AF4, AF8, F7, F8, F5 y F6),
+                porque pueden registrar movimientos oculares en lugar de actividad cerebral.
+              </li>
+              <li>
+                <strong>Mantengo la ventana de 0 a 2 s</strong> desde la orden: la ventana desplazada no elimina el efecto
+                de los ojos y empeora el acierto.
+              </li>
+            </ul>
+            <p class="more-link"><a href="decisiones.html">Ver las decisiones y su justificación →</a></p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>Potencia en una banda</strong>: cuánta energía tiene la señal en un rango de frecuencias concreto. Al imaginar un movimiento, la potencia en mu y beta baja sobre la zona motora.</p>
+                <p><strong>Criterio de Fisher</strong>: mide lo bien que una característica separa dos grupos. Compara la distancia entre la media de cada grupo con lo dispersos que están los datos dentro de cada uno.</p>
+                <p><strong>Pareja simétrica</strong>: dos sensores en la misma posición, uno en cada hemisferio. Los impares están a la izquierda y los pares a la derecha (C3 izquierda, C4 derecha).</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="card" id="control-ojos">
+            <div class="card-num">Control</div>
+            <h3>Control de movimientos oculares</h3>
+            <p>
+              En PhysioNet, el objetivo aparece a un lado de la pantalla, y eso puede llevar a la persona a mirar hacia él.
+              Si la red aprendiera hacia dónde miran los ojos, podría acertar sin estar leyendo la imaginación motora.
+              Para medir este efecto hago dos comprobaciones:
+            </p>
+            <ul class="method-list">
+              <li>
+                <strong>Un clasificador solo con los 8 sensores de la frente.</strong> Esos sensores están cerca de los ojos
+                y lejos de la zona motora, así que lo que consiga acertar da una idea de cuánta información llega por los ojos.
+              </li>
+              <li>
+                <strong>Una ventana temporal desplazada (0,5-2,5 s).</strong> Deja fuera el primer medio segundo después de la
+                orden, el momento en que más influye la reacción a ver el objetivo en la pantalla.
+              </li>
+            </ul>
+            <p style="margin-top:12px">
+              <strong>Limitación del conjunto de datos:</strong> como el objetivo aparece en un lateral de la pantalla,
+              favorece los movimientos oculares. <strong>Línea futura:</strong> repetir el estudio con órdenes por voz y ojos cerrados.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>Clasificador</strong>: un modelo que decide a qué clase pertenece cada ejemplo, aquí mano izquierda o derecha.</p>
+                <p><strong>Ventana temporal</strong>: el trozo de señal que se analiza, contado desde que aparece la orden en la pantalla.</p>
+              </div>
+            </details>
+          </article>
+        </div>
+
+        <div class="callout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/>
+            <path d="M16 11l2 2 4-4"/>
+          </svg>
+          <p>
+            <strong>Siempre con personas nuevas.</strong> La red se evalúa con personas cuyos datos no ha visto nunca
+            durante el entrenamiento, porque así es como funcionaría un gorro comprado en una tienda: tendría que servir
+            a alguien que el sistema no conoce.
+          </p>
+        </div>
+
+        <div class="callout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18M5 7h14M5 7l-3 7a4 3 0 0 0 6 0zM19 7l-3 7a4 3 0 0 0 6 0z"/>
+          </svg>
+          <div>
+            <p>
+              <strong>Comparaciones persona a persona.</strong> Las comparaciones entre condiciones se evalúan persona a persona
+              con el test de Wilcoxon pareado, aplicando la corrección de Holm.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>Test de Wilcoxon pareado</strong>: una prueba estadística que compara dos condiciones usando a las mismas personas. Para cada persona se mira si acierta más con una condición o con la otra, y se comprueba si la diferencia es constante o puede deberse al azar.</p>
+                <p><strong>Corrección de Holm</strong>: cuando se hacen muchas comparaciones a la vez, aumenta la probabilidad de encontrar alguna diferencia por pura casualidad. Esta corrección exige más a cada comparación para evitarlo.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. QUÉ APORTA ===================== -->
+    <section id="aportes">
+      <div class="wrap">
+        <p class="eyebrow">Contribución</p>
+        <h2 class="section-title">Qué aporta</h2>
+        <p class="section-intro">Tres aportaciones concretas.</p>
+
+        <div class="grid-3 contrib">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>Elegir sensores con datos</h3>
+            <p>
+              Los sensores se ordenan con un criterio basado en los datos (Fisher en mu y beta) y se eligen
+              por parejas simétricas, para que la disposición tenga sentido en un gorro real.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>Tres formas de tratar los que faltan</h3>
+            <p>
+              Con el mismo número de sensores, se comparan tres opciones: ponerlos a cero,
+              reconstruirlos o quitarlos.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p><strong>Ponerlos a cero</strong>: la red recibe esos canales vacíos, como si el sensor no existiera.</p>
+                <p><strong>Reconstruirlos</strong>: se estima su señal a partir de los sensores cercanos (interpolación esférica).</p>
+                <p><strong>Quitarlos</strong>: la red se entrena directamente solo con los sensores que quedan.</p>
+              </div>
+            </details>
+          </article>
+
+          <article class="card">
+            <div class="card-num">03</div>
+            <h3>Comprobar de dónde sale la decisión</h3>
+            <p>
+              Se comprueba que lo que reconoce la red viene de la zona motora del cerebro y no de otras
+              señales, como movimientos de los ojos o de los músculos.
+            </p>
+            <details class="explain">
+              <summary>¿Qué significa esto?</summary>
+              <div class="explain-body">
+                <p>A esas señales que no vienen del cerebro se las llama <strong>artefactos</strong>. Una red podría "acertar" usándolos por casualidad, y entonces no serviría para una BCI real.</p>
+              </div>
+            </details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. SECCIONES ===================== -->
+    <!--
+      Para cambiar el estado de una sección cuando esté lista:
+      Estados posibles:
+      <span class="estado disponible">Disponible</span>
+      <span class="estado construccion">En construcción</span>
+    -->
+    <section id="secciones">
+      <div class="wrap">
+        <p class="eyebrow">Explorar</p>
+        <h2 class="section-title">Secciones del trabajo</h2>
+        <p class="section-intro">
+          Cada sección desarrolla una parte del TFG. Se irán publicando a medida que avance el trabajo.
+        </p>
+
+        <div class="nav-grid">
+          <a class="nav-card" href="fundamentos.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Fundamentos</h3>
+            <p>EEG, ritmos cerebrales e imaginación motora.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="trabajos.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Trabajos parecidos</h3>
+            <p>Lo que han hecho otros antes y en qué se diferencia de lo mío.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="datos.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Datos y preprocesado</h3>
+            <p>El conjunto de datos de 109 personas y cómo se limpia la señal.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="red.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>La red: EEGNet</h3>
+            <p>Cómo es la red neuronal y cómo aprende a distinguir las dos manos.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="sensores.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Selección de sensores</h3>
+            <p>El criterio de Fisher, las parejas simétricas y los sensores que se excluyen.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="experimentos.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Experimentos</h3>
+            <p>Los gorros reducidos que se prueban y cómo se evalúan.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="resultados.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Resultados</h3>
+            <p>Qué se consigue con cada número de sensores.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="codigo.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Código</h3>
+            <p>El cuaderno completo, paso a paso, con el enlace para abrirlo en Colab.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="decisiones.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Decisiones y preguntas</h3>
+            <p>Decisiones de diseño con su justificación y preguntas abiertas para el director.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="diario.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Diario del TFG</h3>
+            <p>Registro técnico del trabajo, por fecha.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="glosario.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Glosario</h3>
+            <p>Los términos técnicos del trabajo, explicados de forma breve.</p>
+            <span class="go">Abrir →</span>
+          </a>
+
+          <a class="nav-card" href="bibliografia.html">
+            <span class="estado disponible">Disponible</span>
+            <h3>Bibliografía</h3>
+            <p>Las referencias en las que se apoya el trabajo.</p>
+            <span class="go">Abrir →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== 7. PIE ===================== -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h4>Autora</h4>
+          <p>Yassmine Lazaar Boumahdi</p>
+        </div>
+        <div>
+          <h4>Dirección</h4>
+          <p>Juan de la Cruz Martínez Cabeza de Vaca Alajarín (director)</p>
+          <p>Juan Francisco Zapata Pérez (codirector)</p>
+        </div>
+        <div>
+          <h4>Universidad</h4>
+          <p>Universidad Politécnica de Cartagena (UPCT)</p>
+          <p>Dpto. de Electrónica, Tecnología de Computadores y Proyectos</p>
+        </div>
+        <div>
+          <h4>Curso</h4>
+          <p>2026-2027</p>
+          <p>Grado en Ingeniería en Sistemas de Telecomunicación</p>
+        </div>
+      </div>
+      <p class="footer-note">Página de presentación del Trabajo Fin de Grado. Los resultados y detalles técnicos se recogen en sus secciones correspondientes.</p>
+    </div>
+  </footer>
+
+
+  <script>
+    /* =========================================================
+       1) MODO CLARO / OSCURO
+       ========================================================= */
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeBtn');
+      var icon = document.getElementById('themeIcon');
+      var label = document.getElementById('themeLabel');
+
+      var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+
+      function apply(theme) {
+        root.setAttribute('data-theme', theme);
+        var dark = theme === 'dark';
+        icon.innerHTML = dark ? SUN : MOON;
+        label.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem('tfg-theme'); } catch (e) {}
+      apply(saved === 'light' ? 'light' : 'dark');
+
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        apply(next);
+        try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    /* =========================================================
+       2) CABEZA CON LOS 64 SENSORES (sistema 10-10)
+       Las posiciones se calculan sobre una esfera y se proyectan
+       en plano visto desde arriba (como en los mapas de EEG).
+       ========================================================= */
+    (function () {
+      var svg = document.getElementById('headSvg');
+      var NS = 'http://www.w3.org/2000/svg';
+      var CX = 210, CY = 222, R = 150;   // centro y radio del "ecuador" de la cabeza
+      var STEP = 18 * Math.PI / 180;     // 10 % del arco nasion-inion = 18 grados
+
+      // Fila (k): 0 = central (C), negativo = hacia la frente, positivo = hacia la nuca.
+      var ROWS = { Fp: -4, AF: -3, F: -2, FC: -1, FT: -1, C: 0, T: 0, CP: 1, TP: 1, P: 2, PO: 3, O: 4, I: 5 };
+
+      // Los 64 sensores del conjunto de datos de PhysioNet
+      var NAMES = [
+        'FC5','FC3','FC1','FCz','FC2','FC4','FC6',
+        'C5','C3','C1','Cz','C2','C4','C6',
+        'CP5','CP3','CP1','CPz','CP2','CP4','CP6',
+        'Fp1','Fpz','Fp2','AF7','AF3','AFz','AF4','AF8',
+        'F7','F5','F3','F1','Fz','F2','F4','F6','F8',
+        'FT7','FT8','T7','T8','T9','T10','TP7','TP8',
+        'P7','P5','P3','P1','Pz','P2','P4','P6','P8',
+        'PO7','PO3','POz','PO4','PO8','O1','Oz','O2','Iz'
+      ];
+
+      // Zona sensoriomotora: filas FC, C y CP
+      var MOTOR = ['FC5','FC3','FC1','FCz','FC2','FC4','FC6','C5','C3','C1','Cz','C2','C4','C6','CP5','CP3','CP1','CPz','CP2','CP4','CP6'];
+      var KEY = ['C3', 'C4'];
+
+      function parse(name) {
+        var m = name.match(/^([A-Za-z]+?)(z|\d+)$/);
+        var pre = m[1], idx = m[2];
+        var k = ROWS[pre];
+        var side = 0, j = 0;
+        if (idx !== 'z') {
+          var n = parseInt(idx, 10);
+          side = (n % 2 === 1) ? -1 : 1;          // impares a la izquierda, pares a la derecha
+          j = (n + 1) / 2;                         // 1→1, 3→2, 5→3, 7→4, 9→5
+          if (n % 2 === 0) j = n / 2;              // 2→1, 4→2, 6→3, 8→4, 10→5
+          if (pre === 'T' || pre === 'FT' || pre === 'TP') j = (n === 9 || n === 10) ? 5 : 4;
+          if (pre === 'Fp' || pre === 'O') j = 4;  // Fp1/Fp2 y O1/O2 están en el "ecuador"
+        }
+        return { k: k, side: side, j: j };
+      }
+
+      function norm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0]/l, v[1]/l, v[2]/l]; }
+
+      function slerp(a, b, t) {
+        var dot = Math.max(-1, Math.min(1, a[0]*b[0] + a[1]*b[1] + a[2]*b[2]));
+        var w = Math.acos(dot);
+        if (w < 1e-6) return a;
+        var s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
+        return [a[0]*s1 + b[0]*s2, a[1]*s1 + b[1]*s2, a[2]*s1 + b[2]*s2];
+      }
+
+      // Posición 3D (x derecha, y nariz, z arriba)
+      function pos3d(p) {
+        var mid = [0, -Math.sin(p.k * STEP), Math.cos(p.k * STEP)];
+        if (p.side === 0) return mid;
+        var az = (90 + p.k * 18) * Math.PI / 180;
+        var ring = [p.side * Math.sin(az), Math.cos(az), 0];
+        if (p.j <= 4) return norm(slerp(mid, ring, p.j / 4));
+        // T9 / T10: por debajo del ecuador
+        return norm([p.side * Math.cos(STEP), 0, -Math.sin(STEP)]);
+      }
+
+      // Proyección vista desde arriba (equidistante azimutal)
+      function project(v) {
+        var polar = Math.acos(Math.max(-1, Math.min(1, v[2])));
+        var h = Math.hypot(v[0], v[1]);
+        var r = (polar / (Math.PI / 2)) * R;
+        if (h < 1e-6) return [CX, CY];
+        return [CX + (v[0] / h) * r, CY - (v[1] / h) * r];
+      }
+
+      function el(tag, attrs, parent) {
+        var e = document.createElementNS(NS, tag);
+        for (var a in attrs) e.setAttribute(a, attrs[a]);
+        (parent || svg).appendChild(e);
+        return e;
+      }
+
+      // Contorno de la cabeza, nariz y orejas
+      var HR = R + 6;
+      el('path', {
+        d: 'M ' + (CX - 16) + ' ' + (CY - HR + 3) + ' L ' + CX + ' ' + (CY - HR - 22) + ' L ' + (CX + 16) + ' ' + (CY - HR + 3),
+        fill: 'var(--head-skin)', stroke: 'var(--text-muted)', 'stroke-width': 2, 'stroke-linejoin': 'round'
+      });
+      el('ellipse', { cx: CX - HR - 5, cy: CY, rx: 10, ry: 28, fill: 'var(--head-skin)', stroke: 'var(--text-muted)', 'stroke-width': 2 });
+      el('ellipse', { cx: CX + HR + 5, cy: CY, rx: 10, ry: 28, fill: 'var(--head-skin)', stroke: 'var(--text-muted)', 'stroke-width': 2 });
+      el('circle', { cx: CX, cy: CY, r: HR, fill: 'var(--head-skin)', stroke: 'var(--text-muted)', 'stroke-width': 2 });
+
+      // Franja de la zona sensoriomotora (fondo suave)
+      var motorPts = MOTOR.map(function (n) { return project(pos3d(parse(n))); });
+      var ys = motorPts.map(function (p) { return p[1]; });
+      var top = Math.min.apply(null, ys) - 16, bottom = Math.max.apply(null, ys) + 16;
+      var clip = el('clipPath', { id: 'headClip' }, el('defs', {}));
+      el('circle', { cx: CX, cy: CY, r: HR - 1 }, clip);
+      el('rect', {
+        x: CX - HR, y: top, width: HR * 2, height: bottom - top,
+        fill: 'var(--accent-soft)', 'clip-path': 'url(#headClip)'
+      });
+
+      // Línea media (separación de hemisferios)
+      el('line', { x1: CX, y1: CY - HR, x2: CX, y2: CY + HR, stroke: 'var(--border)', 'stroke-width': 1.5, 'stroke-dasharray': '4 5' });
+      el('text', { x: CX - HR + 22, y: CY + HR - 14, class: 'elabel', style: 'font-size:10px' }).textContent = 'Izq.';
+      el('text', { x: CX + HR - 22, y: CY + HR - 14, class: 'elabel', style: 'font-size:10px' }).textContent = 'Der.';
+
+      // Sensores
+      var group = el('g', { id: 'electrodes', class: 'labels-hidden' });
+      NAMES.forEach(function (name) {
+        var p = project(pos3d(parse(name)));
+        var isKey = KEY.indexOf(name) >= 0;
+        var isMotor = MOTOR.indexOf(name) >= 0;
+        var c = el('circle', {
+          class: 'electrode',
+          cx: p[0].toFixed(1), cy: p[1].toFixed(1),
+          r: isKey ? 8 : 6,
+          fill: isKey ? 'var(--accent-fill)' : (isMotor ? 'var(--accent-soft)' : 'var(--dot)'),
+          stroke: isKey ? 'var(--accent)' : (isMotor ? 'var(--accent)' : 'none'),
+          'stroke-width': isMotor ? 1.6 : 0
+        }, group);
+        el('title', {}, c).textContent = 'Sensor ' + name;
+        var t = el('text', {
+          x: p[0].toFixed(1),
+          y: (p[1] + (isKey ? 22 : 16)).toFixed(1),
+          class: 'elabel' + (isKey ? ' key' : '')
+        }, group);
+        t.textContent = name;
+      });
+
+      // Mostrar / ocultar nombres
+      document.getElementById('toggleLabels').addEventListener('change', function (e) {
+        group.classList.toggle('labels-hidden', !e.target.checked);
+      });
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Código · TFG EEG wearable</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===================== COLORES (iguales que el home) ===================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #170f15;
+      --bg-alt: #1d131b;
+      --surface: #241820;
+      --surface-2: #2f1f2a;
+      --border: #48303f;
+      --text: #fbeef4;
+      --text-muted: #cfafbf;
+      --accent: #ff8fb8;
+      --accent-fill: #d6467f;
+      --accent-soft: rgba(255, 143, 184, 0.15);
+      --glow: rgba(255, 105, 165, 0.22);
+      --ok: #8fd6b0;
+      --ok-soft: rgba(143, 214, 176, 0.14);
+      --wip: #f3c27a;
+      --wip-soft: rgba(243, 194, 122, 0.14);
+      --bad: #ff9d8a;
+      --bad-soft: rgba(255, 157, 138, 0.12);
+    }
+    [data-theme="light"] {
+      --bg: #fff6f9;
+      --bg-alt: #fdebf2;
+      --surface: #ffffff;
+      --surface-2: #fff0f5;
+      --border: #f2cfdd;
+      --text: #2b1621;
+      --text-muted: #775265;
+      --accent: #c2185b;
+      --accent-fill: #d23c78;
+      --accent-soft: rgba(214, 60, 122, 0.10);
+      --glow: rgba(255, 120, 175, 0.28);
+      --ok: #2c7a51;
+      --ok-soft: rgba(44, 122, 81, 0.10);
+      --wip: #8a5a12;
+      --wip-soft: rgba(176, 120, 30, 0.12);
+      --bad: #b23a22;
+      --bad-soft: rgba(178, 58, 34, 0.08);
+    }
+
+    /* ===================== BASE ===================== */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      transition: background 0.25s, color 0.25s;
+    }
+    h1, h2, h3, .serif {
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    a { color: var(--accent); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .narrow { max-width: 860px; }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+    .eyebrow::before { content: "✦ "; }
+
+    /* ===================== BARRA SUPERIOR ===================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+    }
+    .brand {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .top-right { display: flex; align-items: center; gap: 14px; }
+    .home-link { font-size: 0.9rem; color: var(--text-muted); text-decoration: none; }
+    .home-link:hover { color: var(--text); }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn svg { width: 16px; height: 16px; }
+    @media (max-width: 560px) { #themeLabel { display: none; } }
+
+    /* ===================== CABECERA DE LA SECCIÓN ===================== */
+    .page-head {
+      position: relative;
+      padding: 64px 0 40px;
+      background:
+        radial-gradient(circle at 88% 10%, var(--glow), transparent 45%);
+    }
+    .page-head h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: 0 0 12px; }
+    .page-head p.lead { color: var(--text-muted); max-width: 640px; margin: 0; }
+
+    /* ===================== FILTROS ===================== */
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 8px 0 32px;
+    }
+    .search {
+      position: relative;
+      max-width: 460px;
+    }
+    .search input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .search input::placeholder { color: var(--text-muted); }
+    .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 5px 13px;
+      font: inherit;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    .chip.active {
+      color: #fff;
+      background: var(--accent-fill);
+      border-color: var(--accent-fill);
+    }
+    .count { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ===================== TARJETAS ===================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding-bottom: 80px;
+    }
+    @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    a.card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px -18px var(--glow);
+    }
+    .card.soon { opacity: 0.78; cursor: default; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .type {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .estado {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .estado.ok { color: var(--ok); background: var(--ok-soft); }
+    .estado.soon { color: var(--wip); background: var(--wip-soft); }
+
+    .card h3 { font-size: 1.15rem; margin: 0; }
+    .card .who { font-size: 0.85rem; color: var(--accent); margin: -4px 0 0; }
+    .card p.what { margin: 0; font-size: 0.92rem; color: var(--text-muted); flex-grow: 1; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.74rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 0;
+      color: var(--text-muted);
+    }
+
+    /* ===================== FICHA ===================== */
+    #ficha { padding: 40px 0 96px; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      margin-bottom: 32px;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .back:hover { border-color: var(--accent); }
+
+    .f-head h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 14px; }
+    .f-meta { color: var(--text-muted); font-size: 0.95rem; margin: 0 0 4px; }
+    .f-meta strong { color: var(--text); font-weight: 500; }
+    .f-head .tags { margin: 16px 0 0; }
+    .relevance {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-fill);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .f-oneliner {
+      margin: 36px 0 0;
+      padding: 22px 26px;
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      line-height: 1.5;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent-fill);
+      border-radius: 0 12px 12px 0;
+    }
+
+    /* Índice de la ficha */
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin: 28px 0 0;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .toc a { color: var(--text-muted); text-decoration: none; }
+    .toc a:hover { color: var(--accent); }
+
+    .f-section { margin-top: 56px; scroll-margin-top: 80px; }
+    .f-section h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      margin: 0 0 16px;
+    }
+    .f-section h2 .n {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      font-family: "Public Sans", sans-serif;
+      font-size: 0.82rem;
+      color: #fff;
+      background: var(--accent-fill);
+      border-radius: 50%;
+    }
+    .f-section h3 { font-size: 1.1rem; margin: 28px 0 10px; }
+    .f-section p { margin: 0 0 12px; }
+
+    ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+    ol.steps li {
+      position: relative;
+      padding: 12px 0 12px 44px;
+      border-bottom: 1px solid var(--border);
+      counter-increment: s;
+    }
+    ol.steps li:last-child { border-bottom: none; }
+    ol.steps li::before {
+      content: counter(s);
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+    }
+    ol.steps strong { color: var(--text); }
+
+    ul.points { margin: 0; padding: 0; list-style: none; }
+    ul.points li { position: relative; padding: 6px 0 6px 26px; }
+    ul.points li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); font-size: 0.85rem; top: 8px; }
+    ul.points.crit li::before { content: "!"; font-weight: 700; color: var(--bad); left: 6px; }
+
+    /* Tablas */
+    .table-wrap { overflow-x: auto; margin: 4px 0 8px; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    thead th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th.hl, td.hl { background: var(--accent-soft); font-weight: 600; }
+    thead th.hl { color: var(--accent); }
+    table.compare td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
+    table.compare td:nth-child(2) { color: var(--text-muted); }
+    table.compare th:nth-child(3), table.compare td:nth-child(3) { background: var(--accent-soft); }
+    .t-caption { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 20px; }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 24px 0 8px;
+    }
+    @media (max-width: 640px) { .facts { grid-template-columns: 1fr; } }
+    .fact {
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+    .fact b { display: block; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+    /* Gráfica */
+    .chart {
+      margin: 28px 0 8px;
+      padding: 20px 20px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .chart h3 { margin: 0 0 4px; font-size: 1rem; }
+    .chart .sub { margin: 0 0 12px; font-size: 0.82rem; color: var(--text-muted); }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart .axis { stroke: var(--border); }
+    .chart .gridl { stroke: var(--border); stroke-dasharray: 3 4; }
+    .chart .lbl { fill: var(--text-muted); font-size: 12px; font-family: "Public Sans", sans-serif; }
+    .chart .val { fill: var(--text); font-size: 13px; font-weight: 600; font-family: "Public Sans", sans-serif; }
+    .chart .bar { fill: var(--accent-fill); }
+    .chart .bar.base { fill: var(--accent); }
+    .chart .chance { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--text-muted); margin: 0 0 10px; }
+    .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--accent-fill); }
+    .legend .sw.base { background: var(--accent); }
+    .legend .sw.chance-sw { height: 0; border-top: 2px dashed var(--text-muted); border-radius: 0; background: none; vertical-align: 3px; }
+
+    /* Cajas destacadas */
+    .box {
+      margin: 8px 0;
+      padding: 22px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .box.defense {
+      background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .box.defense blockquote {
+      margin: 0 0 14px;
+      padding: 0 0 14px;
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .box.defense blockquote:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .box.crit { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+    .cite {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 0.98rem;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+
+    /* Desplegables "¿Qué significa esto?" */
+    details.explain { margin-top: 12px; font-size: 0.9rem; }
+    details.explain summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 500;
+      list-style: none;
+      user-select: none;
+    }
+    details.explain summary::-webkit-details-marker { display: none; }
+    details.explain summary::before {
+      content: "?";
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+    }
+    details.explain[open] summary::before { content: "–"; }
+    details.explain .explain-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    details.explain dl { margin: 0; }
+    details.explain dt { font-weight: 600; }
+    details.explain dd { margin: 0 0 10px; color: var(--text); }
+    details.explain dd:last-child { margin-bottom: 0; }
+
+    footer {
+      padding: 32px 0 40px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    [hidden] { display: none !important; }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* Gráfica de líneas */
+    .chart .line-a { fill: none; stroke: var(--accent-fill); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .chart .line-b { fill: none; stroke: var(--text-muted); stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linejoin: round; }
+    .chart .line-a-dot { fill: var(--accent-fill); stroke: var(--surface); stroke-width: 2; }
+    .chart .line-b-dot { fill: var(--surface); stroke: var(--text-muted); stroke-width: 2.5; }
+    .chart .val-b { fill: var(--text-muted); font-weight: 500; }
+    .legend .sw-line { height: 4px; border-radius: 2px; vertical-align: 3px; width: 18px; }
+    .legend .sw-line.base { background: none; border-top: 3px dashed var(--text-muted); height: 0; }
+
+    /* Subpasos dentro de un paso */
+    ol.steps ol.sub { margin: 8px 0 0; padding-left: 22px; list-style: lower-alpha; color: var(--text-muted); }
+    ol.steps ol.sub li { padding: 3px 0; border: none; counter-increment: none; }
+    ol.steps ol.sub li::before { content: none; }
+
+    /* Fila destacada en tablas */
+    tr.row-hl td { background: var(--accent-soft); font-weight: 600; }
+    tr.row-hl td:first-child::before { content: "✦ "; color: var(--accent); }
+
+    /* Campo: ¿controla los movimientos oculares? */
+    .eye-check {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .eye-check strong {
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--wip);
+      background: var(--wip-soft);
+    }
+
+    /* Caja de aviso */
+    .box.aviso { background: var(--wip-soft); border-color: color-mix(in srgb, var(--wip) 40%, transparent); }
+    .box.aviso p:last-child { margin-bottom: 0; }
+    .box.aviso .conclusion { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--wip) 35%, transparent); }
+    .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+    .schip { font-weight: 600; font-size: 0.88rem; padding: 4px 12px; border-radius: 999px; }
+    .schip.motor { background: var(--accent-fill); color: #fff; }
+    .schip.fuera { background: transparent; color: var(--wip); border: 1.5px dashed var(--wip); }
+    .legend .sw-motor { background: var(--accent-fill); border-radius: 50%; }
+    .legend .sw-fuera { background: none; border: 1.5px dashed var(--wip); border-radius: 50%; }
+
+    /* =========================================================
+       TOQUE 2000 (Y2K): holográfico, brillos y botones glossy
+       ========================================================= */
+    :root,
+    [data-theme="dark"] {
+      --holo: linear-gradient(120deg, #ff9ad5, #c9a7ff, #9fd8ff, #ffd1ec, #ff9ad5);
+      --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff8fb8' fill-opacity='0.18'%3E%3Cpath d='M20 14l1.5 4.5L26 20l-4.5 1.5L20 26l-1.5-4.5L14 20l4.5-1.5z'/%3E%3Cpath d='M85 70l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='60' cy='100' r='1.2'/%3E%3Ccircle cx='100' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    [data-theme="light"] {
+      --holo: linear-gradient(120deg, #d23c78, #8a4fd6, #2f8fd1, #d23c78);
+      --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23d23c78' fill-opacity='0.14'%3E%3Cpath d='M20 14l1.5 4.5L26 20l-4.5 1.5L20 26l-1.5-4.5L14 20l4.5-1.5z'/%3E%3Cpath d='M85 70l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='60' cy='100' r='1.2'/%3E%3Ccircle cx='100' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    ::selection { background: var(--accent-fill); color: #fff; }
+
+    /* Barra de desplazamiento rosa */
+    html { scrollbar-color: var(--accent-fill) var(--bg); }
+    ::-webkit-scrollbar { width: 11px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-fill); border-radius: 999px; border: 3px solid var(--bg); }
+
+    /* Texto holográfico */
+    .brand {
+      background: var(--holo);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: holo-move 8s linear infinite;
+    }
+    .brand span { color: transparent; }
+    .brand::after { content: " ✧"; -webkit-text-fill-color: var(--accent); }
+
+    @keyframes holo-move {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* Fondo con estrellitas en la cabecera */
+    .hero, .page-head {
+      background-image:
+        radial-gradient(circle at 85% 20%, var(--glow), transparent 45%),
+        radial-gradient(circle at 5% 90%, var(--accent-soft), transparent 40%),
+        var(--stars);
+    }
+
+    /* Brillos que parpadean */
+    .sparkle { animation: twinkle 3.2s ease-in-out infinite; }
+    .sparkle:nth-of-type(2) { animation-delay: 0.8s; }
+    .sparkle:nth-of-type(3) { animation-delay: 1.6s; }
+    .sparkle:nth-of-type(4) { animation-delay: 2.4s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85) rotate(0deg); }
+      50%      { opacity: 0.9;  transform: scale(1.15) rotate(20deg); }
+    }
+
+    /* Títulos de sección con estrellita */
+    .section-title::after, .page-head h1::after {
+      content: " ✧";
+      font-size: 0.6em;
+      vertical-align: 0.4em;
+      color: var(--accent);
+    }
+
+    /* Botones glossy tipo píldora */
+    .btn, .back, .theme-btn, .copy-btn { border-radius: 999px; }
+    .btn-primary {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      border: 1px solid #b82f68;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 22px -8px var(--glow);
+      text-shadow: 0 1px 0 rgba(120, 20, 60, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: #b82f68; }
+    .theme-btn, .btn:not(.btn-primary), .back, .chip:not(.active) {
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%);
+    }
+    .chip.active {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* Borde holográfico */
+    .head-card, .f-oneliner, .box.defense {
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--holo) border-box;
+      background-size: 100% 100%, 300% 100%;
+      animation: holo-border 10s linear infinite;
+    }
+    .f-oneliner { border-left-width: 4px; }
+    @keyframes holo-border {
+      0%   { background-position: 0 0, 0% 50%; }
+      100% { background-position: 0 0, 300% 50%; }
+    }
+
+    /* Tarjetas: borde holográfico al pasar el ratón */
+    .nav-card:hover, a.card:hover {
+      border-color: transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--holo) border-box;
+    }
+
+    /* Etiqueta de relevancia brillante */
+    .relevance {
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px -8px var(--glow);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand, .sparkle, .head-card, .f-oneliner, .box.defense { animation: none !important; }
+    }
+  
+    /* =========================================================
+       ELEMENTOS DE LAS PÁGINAS DE SECCIÓN
+       ========================================================= */
+    .page { padding: 8px 0 40px; }
+    .page .f-section:first-child { margin-top: 24px; }
+    .page .f-section > p { color: var(--text); }
+    .muted { color: var(--text-muted); }
+
+    /* Ficha de datos clave: etiqueta + valor */
+    .kv {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 640px) { .kv { grid-template-columns: 1fr; } }
+    .kv div {
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .kv b {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    /* Flujo de bloques (preprocesado, red) */
+    .flow {
+      list-style: none;
+      margin: 8px 0 12px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .flow li {
+      position: relative;
+      padding: 14px 18px 14px 56px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      counter-increment: flow;
+    }
+    .flow { counter-reset: flow; }
+    .flow li::before {
+      content: counter(flow);
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent-fill);
+      border-radius: 50%;
+    }
+    .flow li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 28px;
+      bottom: -11px;
+      width: 2px;
+      height: 10px;
+      background: var(--accent);
+    }
+    .flow strong { color: var(--text); }
+    .flow .muted { display: block; font-size: 0.9rem; }
+
+    /* Problema → solución */
+    .ps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 700px) { .ps { grid-template-columns: 1fr; } }
+    .ps > div { padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .ps .prob { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+    .ps .sol { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+    .ps b { display: block; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+    .ps .prob b { color: var(--bad); }
+    .ps .sol b { color: var(--ok); }
+    .ps p { margin: 0; }
+
+    /* Chips de sensores */
+    .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+    .schip { font-weight: 600; font-size: 0.88rem; padding: 4px 12px; border-radius: 999px; }
+    .schip.motor { background: var(--accent-fill); color: #fff; }
+    .schip.fuera { background: transparent; color: var(--wip); border: 1.5px dashed var(--wip); }
+    .schip.neutro { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* Cabeza vista desde arriba */
+    .head-fig {
+      margin: 12px 0;
+      padding: 18px 18px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .head-fig svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+    .head-fig figcaption { font-size: 0.82rem; color: var(--text-muted); text-align: center; margin-top: 6px; }
+    .head-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; }
+    .head-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .elabel { font-family: "Public Sans", sans-serif; font-size: 9px; fill: var(--text-muted); text-anchor: middle; pointer-events: none; }
+    .elabel.key { font-size: 10.5px; font-weight: 600; fill: var(--text); }
+
+    /* Huecos pendientes */
+    .pendiente {
+      margin: 8px 0 12px;
+      padding: 18px 20px;
+      border: 1.5px dashed var(--wip);
+      border-radius: 12px;
+      background: var(--wip-soft);
+      color: var(--text);
+    }
+    .pendiente strong { color: var(--wip); }
+    .tag-pend {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--wip);
+      background: var(--wip-soft);
+      border: 1px dashed var(--wip);
+    }
+
+    /* Estado (hecho / pendiente) */
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+    .badge.ok { color: var(--ok); background: var(--ok-soft); }
+    .badge.wip { color: var(--wip); background: var(--wip-soft); }
+
+    /* Línea de tiempo (diario) */
+    .timeline { list-style: none; margin: 8px 0 0; padding: 0 0 0 28px; border-left: 2px solid var(--border); }
+    .timeline li { position: relative; padding: 0 0 26px 14px; }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -37px;
+      top: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-fill);
+      box-shadow: 0 0 0 4px var(--bg), 0 0 14px var(--glow);
+    }
+    .timeline li.next::before { background: var(--bg); border: 2px dashed var(--wip); box-shadow: 0 0 0 4px var(--bg); }
+    .timeline .date {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .timeline li.next .date { color: var(--wip); }
+    .timeline .card-t {
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .timeline .card-t ul { margin: 0; padding-left: 18px; }
+    .timeline .card-t li { padding: 2px 0; }
+    .timeline .card-t li::before { content: none; }
+
+    /* Navegación entre secciones */
+    .pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 56px 0 72px;
+    }
+    .pager a {
+      display: block;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .pager a:hover {
+      border-color: transparent;
+      background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--holo) border-box;
+    }
+    .pager small { display: block; font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .pager .next { text-align: right; grid-column: 2; }
+    .pager span { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 1.05rem; }
+
+    /* Notas de tabla */
+    .t-note { font-size: 0.82rem; color: var(--text-muted); margin: -2px 0 18px; }
+    td.c, th.c { text-align: center; }
+
+    .colab-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 24px 0 8px; padding: 16px 20px;
+      background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--holo) border-box;
+      border: 1.5px solid transparent; border-radius: 14px;
+    }
+    .colab-bar b { display: block; }
+    .colab-bar .muted { font-size: 0.88rem; }
+    .btn-colab {
+      padding: 9px 18px; border-radius: 999px; font-weight: 600; text-decoration: none; color: #fff;
+      background: linear-gradient(180deg, #ffa6cb 0%, #e65a93 48%, #cf3c78 52%, #e8649c 100%);
+      border: 1px solid #b82f68; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    .cell { margin: 22px 0 30px; scroll-margin-top: 80px; }
+    .cell-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+    .cell-head h3 { margin: 0; font-size: 1.08rem; }
+    .cell-n {
+      flex-shrink: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); padding: 2px 9px; border: 1px solid var(--accent); border-radius: 999px;
+    }
+    .cell-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 10px; }
+    @media (max-width: 760px) { .cell-meta { grid-template-columns: 1fr; } }
+    .cell-meta div { padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; }
+    .cell-meta dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+    .cell-meta dd { margin: 0; }
+    .code-wrap { position: relative; }
+    .code-wrap pre {
+      margin: 0; padding: 16px 18px; max-height: 460px; overflow: auto;
+      background: var(--bg-alt); border: 1px solid var(--border); border-radius: 12px;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.78rem; line-height: 1.55;
+      white-space: pre; tab-size: 4;
+    }
+    code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.88em; }
+    .copy-code {
+      position: absolute; top: 8px; right: 10px; z-index: 1;
+      padding: 4px 12px; font: inherit; font-size: 0.78rem; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+    }
+    .copy-code:hover { border-color: var(--accent); }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a href="index.html" class="brand">TFG <span>·</span> EEG wearable</a>
+      <div class="top-right">
+        <a href="index.html#secciones" class="home-link">← Inicio</a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo claro y oscuro">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span id="themeLabel">Modo claro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div class="wrap narrow">
+      <p class="eyebrow">Código</p>
+      <h1>Código</h1>
+      <p class="lead">El cuaderno completo de experimentos, tal cual, organizado por pasos.</p>
+    </div>
+  </div>
+
+  <main class="wrap narrow page">
+
+<div class="colab-bar">
+  <div>
+    <b>Cuaderno en Google Colab</b>
+    <span class="muted">Modo lectura. Para ejecutarlo: Archivo → Guardar una copia en Drive.</span>
+  </div>
+  <a class="btn-colab" href="https://colab.research.google.com/drive/1U7yFjQqQGTif1D1eUVE3r-2Ipaa8zcwN?usp=sharing" target="_blank" rel="noopener">Abrir en Colab ↗</a>
+</div>
+<section class="f-section" id="orden"><h2><span class="n">▶</span>Orden de ejecución</h2>
+<ol class="flow">
+  <li><strong>Activar la GPU</strong> <span class="muted">Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4.</span></li>
+  <li><strong>Siempre al empezar: celdas 1, 2 y 3</strong> <span class="muted">Instalar MNE, cargar las herramientas y conectar Drive. Cada uno usa su propio Drive.</span></li>
+  <li><strong>Solo la primera vez: celda 4</strong> <span class="muted">Descarga y prepara a las 105 personas y crea <code>datos_todas.npz</code> en tu Drive. Todas las celdas siguientes leen ese archivo, así que sin este paso no funcionan.</span></li>
+  <li><strong>Opcional: celdas 5 y 6</strong> <span class="muted">Prueba previa con un solo reparto. Se puede saltar.</span></li>
+  <li><strong>Celda 7</strong> <span class="muted">Condición (a) con validación cruzada.</span></li>
+  <li><strong>Celdas 8, 9, 10 y 11, en este orden</strong> <span class="muted">Ranking. La celda 11 guarda los rankings que usa todo lo demás.</span></li>
+  <li><strong>Celdas 12, 13 y 14</strong> <span class="muted">Condición (d) y control C2.</span></li>
+  <li><strong>Celdas 15 a 18</strong> <span class="muted">Controles de ojos y ranking simétrico. La 16 vuelve a descargar los datos (ventana desplazada) y la 17 la necesita.</span></li>
+  <li><strong>Celdas 19, 20 y 21</strong> <span class="muted">Estadística, a partir de los CSV guardados en Drive.</span></li>
+</ol>
+<p class="muted">Si Colab cierra la sesión, se pierde lo que hay en memoria, pero no lo guardado en Drive: basta con volver a ejecutar las celdas 1, 2 y 3 y seguir por donde se iba. Las celdas de entrenamiento tardan bastante incluso con GPU.</p>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Celda</dt><dd>Cada recuadro de código del cuaderno. Aquí se numeran del 1 al 21 en el orden en que aparecen en Colab.</dd><dt>GPU</dt><dd>Procesador que hace muchas operaciones a la vez; acelera mucho el entrenamiento de la red.</dd></dl></div></details></section><section class="f-section" id="preparar"><h2><span class="n">1</span>1. Preparar los datos</h2>
+<div class="cell" id="celda-1">
+  <div class="cell-head"><span class="cell-n">Celda 1</span><h3>Instalar MNE</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Instala MNE-Python, la librería para leer y procesar señales de EEG.</dd></div>
+    <div><dt>Entra</dt><dd>Nada.</dd></div>
+    <div><dt>Sale</dt><dd>MNE disponible en la sesión de Colab.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>!pip install mne                              # instala la caja de herramientas de señales del cerebro</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-2">
+  <div class="cell-head"><span class="cell-n">Celda 2</span><h3>Herramientas y receta <code>preparar_persona</code></h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Importa las librerías, desactiva <code>numba</code> en MNE, detecta si hay GPU y define la receta que prepara a una persona: descarga sus sesiones 4, 8 y 12, las une, estandariza los nombres de los sensores, filtra de 4 a 40 Hz y corta intentos de 0 a 2 s. La prueba final la ejecuta con la persona 1.</dd></div>
+    <div><dt>Entra</dt><dd>Número de persona (los archivos se descargan de PhysioNet).</dd></div>
+    <div><dt>Sale</dt><dd><code>X</code> con forma (intentos, 64, 320) en voltios y <code>y</code> con 1 = izquierda, 2 = derecha. Para la persona 1: (45, 64, 320).</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code># ---------- HERRAMIENTAS ----------
+import os; os.environ[&#x27;MNE_USE_NUMBA&#x27;] = &#x27;false&#x27;   # le dice a MNE que no use numba (evita este error)
+import mne                                    # señales del cerebro
+from mne.datasets import eegbci               # para bajarse el dataset
+import numpy as np                            # cálculos con números
+import matplotlib.pyplot as plt               # gráficas
+from scipy.signal import welch                # espectro (cuánta fuerza tiene cada frecuencia)
+import torch                                  # redes neuronales
+import torch.nn as nn                         # piezas para montar redes
+
+dispositivo = &#x27;cuda&#x27; if torch.cuda.is_available() else &#x27;cpu&#x27;   # si hay GPU (&quot;cuda&quot;) la usamos; si no, el procesador normal
+print(&#x27;Trabajando con:&#x27;, dispositivo)
+
+# ---------- LA RECETA ----------
+def preparar_persona(persona):                # prepara los ejemplos de una persona
+    archivos = eegbci.load_data(persona, [4, 8, 12], update_path=True, verbose=False)   # sus 3 grabaciones de imaginar manos
+    raws = [mne.io.read_raw_edf(f, preload=True, verbose=False) for f in archivos]     # ábrelas
+    raw = mne.concatenate_raws(raws, verbose=False)                                   # pégalas
+    eegbci.standardize(raw)                   # arregla los nombres de los sensores
+    raw.filter(4., 40., verbose=False)        # ondas de 4 a 40 Hz
+    eventos, _ = mne.events_from_annotations(raw, event_id={&#x27;T1&#x27;: 1, &#x27;T2&#x27;: 2}, verbose=False)   # dónde empieza cada izquierda y derecha
+    epochs = mne.Epochs(raw, eventos, event_id={&#x27;izquierda&#x27;: 1, &#x27;derecha&#x27;: 2},
+                        tmin=0, tmax=2 - 1/160, baseline=None, preload=True, verbose=False)   # trocitos de 2 segundos
+    X = epochs.get_data()                     # los ejemplos
+    y = epochs.events[:, 2]                   # las respuestas (1 izquierda, 2 derecha)
+    return X, y
+
+# ---------- PRUEBA ----------
+X, y = preparar_persona(1)
+print(X.shape)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-3">
+  <div class="cell-head"><span class="cell-n">Celda 3</span><h3>Conectar Google Drive</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Monta Google Drive y crea la carpeta <code>TFG_EEG</code>, donde se guardan todos los archivos.</dd></div>
+    <div><dt>Entra</dt><dd>Permiso para acceder a Drive.</dd></div>
+    <div><dt>Sale</dt><dd>Variable <code>carpeta</code> = <code>/content/drive/MyDrive/TFG_EEG</code>.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>from google.colab import drive                # herramienta de Colab para conectar con Google Drive
+drive.mount(&#x27;/content/drive&#x27;)                 # &quot;monta&quot; tu Drive: lo hace visible como si fuera una carpeta más de este ordenador
+
+import os                                     # herramienta para manejar carpetas y archivos
+carpeta = &#x27;/content/drive/MyDrive/TFG_EEG&#x27;    # aquí guardaremos todo lo del TFG
+os.makedirs(carpeta, exist_ok=True)           # crea la carpeta (si ya existe, no pasa nada)
+print(&#x27;Carpeta lista:&#x27;, carpeta)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-4">
+  <div class="cell-head"><span class="cell-n">Celda 4</span><h3>Preparar a todas las personas</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Aplica <code>preparar_persona</code> a las personas 1-109, salvo 88, 92, 100 y 104, y lo guarda todo en un único archivo.</dd></div>
+    <div><dt>Entra</dt><dd>La receta de la celda 2 y la carpeta de la celda 3.</dd></div>
+    <div><dt>Sale</dt><dd><code>datos_todas.npz</code> en Drive: <code>X</code> (4725, 64, 320), <code>y</code> y <code>persona</code> (de quién es cada intento).</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>excluidas = [88, 92, 100, 104]                # personas con grabaciones en otro formato; es habitual dejarlas fuera
+
+X_lista, y_lista, quien_lista = [], [], []    # listas vacías: ejemplos, respuestas y de quién es cada uno
+
+for p in range(1, 110):                       # personas de la 1 a la 109
+    if p in excluidas:                        # si es una de las excluidas...
+        continue                              # ...sáltala y pasa a la siguiente
+    try:                                      # &quot;intenta&quot; prepararla...
+        Xp, yp = preparar_persona(p)
+    except Exception as e:                    # ...y si algo falla, avisa y sigue con la siguiente en vez de pararlo todo
+        print(&#x27;Problema con la persona&#x27;, p, &#x27;-&gt;&#x27;, e)
+        continue
+    X_lista.append(Xp.astype(np.float32))     # guarda sus ejemplos (en un formato que ocupa la mitad)
+    y_lista.append(yp)                        # sus respuestas
+    quien_lista.append(np.full(len(yp), p))   # y de quién son
+    if p % 10 == 0:                           # cada 10 personas...
+        print(&#x27;Vamos por la persona&#x27;, p)      # ...avisa de por dónde va
+
+X = np.concatenate(X_lista)                   # todo en una sola caja
+y = np.concatenate(y_lista)
+persona = np.concatenate(quien_lista)
+print(X.shape, &#x27;-&#x27;, len(np.unique(persona)), &#x27;personas&#x27;)
+
+np.savez_compressed(f&#x27;{carpeta}/datos_todas.npz&#x27;, X=X, y=y, persona=persona)   # guarda las tres cosas en un solo archivo en tu Drive
+print(&#x27;Guardado en Drive&#x27;)</code></pre>
+  </div>
+</div></section><section class="f-section" id="previa"><h2><span class="n">2</span>2. EEGNet: prueba previa</h2><p class="muted">Prueba previa con un solo reparto de personas, anterior a la validación cruzada. Se conserva como registro; no hace falta ejecutarla para el resto.</p>
+<div class="cell" id="celda-5">
+  <div class="cell-head"><span class="cell-n">Celda 5</span><h3>Reparto único de personas</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Carga los datos, baraja a las 105 personas con semilla 0 y las reparte en 21 de examen, 16 de validación y 68 de entrenamiento. Pasa la señal a microvoltios y las etiquetas a 0/1.</dd></div>
+    <div><dt>Entra</dt><dd><code>datos_todas.npz</code>.</dd></div>
+    <div><dt>Sale</dt><dd>Tensores <code>X_est</code>, <code>X_val</code>, <code>X_exa</code> y sus etiquetas.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>datos = np.load(f&#x27;{carpeta}/datos_todas.npz&#x27;)                 # abre el archivo guardado en tu Drive
+X, y, persona = datos[&#x27;X&#x27;], datos[&#x27;y&#x27;], datos[&#x27;persona&#x27;]      # saca las tres cosas que guardamos
+
+rng = np.random.default_rng(0)                                # un &quot;dado&quot; con semilla fija, para que el reparto salga siempre igual
+gente = rng.permutation(np.unique(persona))                   # baraja la lista de las 105 personas
+
+p_examen = gente[:21]                                         # las 21 primeras de la lista barajada: EXAMEN FINAL (no se tocan hasta el final)
+p_valid = gente[21:37]                                        # las 16 siguientes: VALIDACIÓN (el palillo del bizcocho)
+p_estudio = gente[37:]                                        # el resto: ESTUDIO
+
+def a_tensor(personas_grupo):                                 # mini-receta: coge los ejemplos de un grupo de personas y los prepara para la red
+    m = np.isin(persona, personas_grupo)                      # True en los ejemplos que son de esas personas
+    Xt = torch.tensor(X[m] * 1e6, dtype=torch.float32).unsqueeze(1)   # a microvoltios y con la dimensión de &quot;imagen&quot;
+    yt = torch.tensor(y[m] - 1)                               # respuestas en 0 (izquierda) y 1 (derecha)
+    return Xt, yt
+
+X_est, y_est = a_tensor(p_estudio)
+X_val, y_val = a_tensor(p_valid)
+X_exa, y_exa = a_tensor(p_examen)
+
+print(&#x27;Estudio:&#x27;, X_est.shape)
+print(&#x27;Validación:&#x27;, X_val.shape)
+print(&#x27;Examen:&#x27;, X_exa.shape)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-6">
+  <div class="cell-head"><span class="cell-n">Celda 6</span><h3>EEGNet y primer entrenamiento</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Define <code>crear_eegnet</code> (EEGNet-8,2) y la función <code>acierto</code>. Entrena hasta 100 épocas (Adam, tasa 0,001, lotes de 32), guarda la red de la mejor época en validación y la evalúa con las 21 personas de examen.</dd></div>
+    <div><dt>Entra</dt><dd>Los tensores de la celda 5.</dd></div>
+    <div><dt>Sale</dt><dd>Acierto en el examen final de esta prueba previa.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>import copy                                           # herramienta para hacer copias exactas (la &quot;foto&quot; de la red)
+
+def crear_eegnet(n_sensores=64, n_medidas=320):       # receta para crear una EEGNet nueva; por defecto, 64 sensores
+    return nn.Sequential(
+        nn.Conv2d(1, 8, (1, 80), padding=&#x27;same&#x27;, bias=False), nn.BatchNorm2d(8),                       # ecualizador
+        nn.Conv2d(8, 16, (n_sensores, 1), groups=8, bias=False), nn.BatchNorm2d(16), nn.ELU(),         # mesa de mezclas
+        nn.AvgPool2d((1, 4)), nn.Dropout(0.25),
+        nn.Conv2d(16, 16, (1, 16), padding=&#x27;same&#x27;, groups=16, bias=False), nn.Conv2d(16, 16, 1, bias=False),   # fuerza en el tiempo
+        nn.BatchNorm2d(16), nn.ELU(), nn.AvgPool2d((1, 8)), nn.Dropout(0.25),
+        nn.Flatten(), nn.Linear(16 * (n_medidas // 32), 2),                                            # decisión
+    )
+
+def acierto(red, Xt, yt):                             # mini-receta: % de acierto de una red en un grupo
+    red.eval()                                        # modo examen
+    with torch.no_grad():                             # sin aprender
+        pred = torch.cat([red(Xt[i:i + 256].to(dispositivo)).argmax(1).cpu() for i in range(0, len(Xt), 256)])   # responde de 256 en 256 (para no llenar la GPU)
+    return (pred == yt).float().mean().item()        # proporción de aciertos
+
+torch.manual_seed(0)                                  # azar fijo, para poder repetirlo
+red = crear_eegnet().to(dispositivo)                  # crea una red nueva y la manda a la GPU
+optimizador = torch.optim.Adam(red.parameters(), lr=0.001)
+criterio = nn.CrossEntropyLoss()
+
+mejor_val, mejor_epoca, mejor_copia = 0, 0, None      # aquí apuntamos la mejor nota de validación y la foto de ese momento
+
+for epoca in range(1, 101):                           # hasta 100 vueltas
+    red.train()                                       # modo estudio
+    orden = torch.randperm(len(X_est))                # baraja
+    for i in range(0, len(X_est), 32):                # de 32 en 32
+        lote = orden[i:i + 32]
+        xb, yb = X_est[lote].to(dispositivo), y_est[lote].to(dispositivo)   # manda el lote a la GPU
+        optimizador.zero_grad()
+        perdida = criterio(red(xb), yb)               # responde y mide el error
+        perdida.backward()                            # calcula hacia dónde girar los botones
+        optimizador.step()                            # los gira un poco
+
+    val = acierto(red, X_val, y_val)                  # examen de prueba (el palillo)
+    if val &gt; mejor_val:                               # ¿es su mejor nota hasta ahora?
+        mejor_val, mejor_epoca = val, epoca           # apúntalo
+        mejor_copia = copy.deepcopy(red.state_dict()) # y haz una foto de todos sus botones
+
+    if epoca % 10 == 0:                               # cada 10 vueltas, cuéntame cómo va
+        print(f&#x27;Época {epoca}: estudio {acierto(red, X_est, y_est):.0%} | validación {val:.0%} | mejor validación {mejor_val:.0%} (época {mejor_epoca})&#x27;)
+
+red.load_state_dict(mejor_copia)                      # recupera la mejor foto
+print(f&#x27;\nMe quedo con la red de la época {mejor_epoca}&#x27;)
+print(f&#x27;EXAMEN FINAL (21 personas nuevas): {acierto(red, X_exa, y_exa):.1%}&#x27;)   # el único número que va a la memoria</code></pre>
+  </div>
+</div></section><section class="f-section" id="cruzada"><h2><span class="n">3</span>3. Validación cruzada: condición (a)</h2>
+<div class="cell" id="celda-7">
+  <div class="cell-head"><span class="cell-n">Celda 7</span><h3>Validación cruzada de 4 pliegues con 64 sensores</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Vuelve a definir las funciones necesarias, añade <code>entrenar</code> (con parada temprana) y reparte a las personas en 4 pliegues. En cada pliegue: 1 grupo de examen, 16 personas de validación y el resto para entrenar.</dd></div>
+    <div><dt>Entra</dt><dd><code>datos_todas.npz</code>.</dd></div>
+    <div><dt>Sale</dt><dd>Acierto de cada pliegue, media ± desviación y <code>resultados_a_64.npy</code> en Drive.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>import copy
+
+# ---------- CARGAR LOS DATOS ----------
+datos = np.load(f&#x27;{carpeta}/datos_todas.npz&#x27;)
+X, y, persona = datos[&#x27;X&#x27;], datos[&#x27;y&#x27;], datos[&#x27;persona&#x27;]
+
+def a_tensor(personas_grupo, X=X):                    # ejemplos de un grupo de personas, preparados para la red
+    m = np.isin(persona, personas_grupo)
+    Xt = torch.tensor(X[m] * 1e6, dtype=torch.float32).unsqueeze(1)
+    yt = torch.tensor(y[m] - 1)
+    return Xt, yt
+
+# ---------- LA RED ----------
+def crear_eegnet(n_sensores=64, n_medidas=320):
+    return nn.Sequential(
+        nn.Conv2d(1, 8, (1, 80), padding=&#x27;same&#x27;, bias=False), nn.BatchNorm2d(8),                       # ecualizador
+        nn.Conv2d(8, 16, (n_sensores, 1), groups=8, bias=False), nn.BatchNorm2d(16), nn.ELU(),         # mesa de mezclas
+        nn.AvgPool2d((1, 4)), nn.Dropout(0.25),
+        nn.Conv2d(16, 16, (1, 16), padding=&#x27;same&#x27;, groups=16, bias=False), nn.Conv2d(16, 16, 1, bias=False),
+        nn.BatchNorm2d(16), nn.ELU(), nn.AvgPool2d((1, 8)), nn.Dropout(0.25),                          # fuerza en el tiempo
+        nn.Flatten(), nn.Linear(16 * (n_medidas // 32), 2),                                            # decisión
+    )
+
+def acierto(red, Xt, yt):                             # % de acierto de una red en un grupo
+    red.eval()
+    with torch.no_grad():
+        pred = torch.cat([red(Xt[i:i + 256].to(dispositivo)).argmax(1).cpu() for i in range(0, len(Xt), 256)])
+    return (pred == yt).float().mean().item()
+
+# ---------- LA RECETA DE ENTRENAR (con parada a tiempo) ----------
+def entrenar(X_est, y_est, X_val, y_val, n_sensores=64, max_epocas=100, semilla=0):
+    torch.manual_seed(semilla)
+    red = crear_eegnet(n_sensores).to(dispositivo)
+    optimizador = torch.optim.Adam(red.parameters(), lr=0.001)
+    criterio = nn.CrossEntropyLoss()
+    mejor_val, mejor_epoca, mejor_copia = 0, 0, None
+    for epoca in range(1, max_epocas + 1):
+        red.train()
+        orden = torch.randperm(len(X_est))
+        for i in range(0, len(X_est), 32):
+            lote = orden[i:i + 32]
+            xb, yb = X_est[lote].to(dispositivo), y_est[lote].to(dispositivo)
+            optimizador.zero_grad()
+            criterio(red(xb), yb).backward()
+            optimizador.step()
+        val = acierto(red, X_val, y_val)              # el palillo
+        if val &gt; mejor_val:                           # ¿mejor nota hasta ahora? -&gt; foto
+            mejor_val, mejor_epoca, mejor_copia = val, epoca, copy.deepcopy(red.state_dict())
+    red.load_state_dict(mejor_copia)                  # nos quedamos con la mejor foto
+    return red, mejor_val, mejor_epoca
+
+# ---------- VALIDACIÓN CRUZADA: 4 VUELTAS ----------
+rng = np.random.default_rng(0)
+gente = rng.permutation(np.unique(persona))           # baraja a las 105 personas
+pliegues = np.array_split(gente, 4)                   # y las reparte en 4 grupos casi iguales
+
+resultados = []
+for k in range(4):                                    # 4 vueltas
+    p_examen = pliegues[k]                            # este grupo hace el examen final
+    resto = np.concatenate([pliegues[j] for j in range(4) if j != k])   # los otros tres grupos juntos
+    p_valid, p_estudio = resto[:16], resto[16:]       # 16 validan, el resto estudia
+
+    X_est, y_est = a_tensor(p_estudio)
+    X_val, y_val = a_tensor(p_valid)
+    X_exa, y_exa = a_tensor(p_examen)
+
+    red, mejor_val, mejor_epoca = entrenar(X_est, y_est, X_val, y_val)
+    nota = acierto(red, X_exa, y_exa)                 # examen final de esta vuelta
+    resultados.append(nota)
+    print(f&#x27;Pliegue {k + 1}: {len(p_estudio)} estudian, {len(p_valid)} validan, {len(p_examen)} en examen | &#x27;
+          f&#x27;mejor época {mejor_epoca} | validación {mejor_val:.1%} | EXAMEN {nota:.1%}&#x27;)
+
+print(f&#x27;\nCONDICIÓN (a), 64 sensores: {np.mean(resultados):.1%} ± {np.std(resultados):.1%}&#x27;)
+np.save(f&#x27;{carpeta}/resultados_a_64.npy&#x27;, np.array(resultados))   # guardamos las 4 notas en Drive</code></pre>
+  </div>
+</div></section><section class="f-section" id="ranking"><h2><span class="n">4</span>4. Ranking de sensores</h2>
+<div class="cell" id="celda-8">
+  <div class="cell-head"><span class="cell-n">Celda 8</span><h3>Potencia en mu y beta</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Calcula el espectro de cada intento y sensor con el método de Welch y la potencia media, en escala logarítmica, en mu (8-13 Hz) y beta (13-30 Hz).</dd></div>
+    <div><dt>Entra</dt><dd><code>datos_todas.npz</code>.</dd></div>
+    <div><dt>Sale</dt><dd><code>pot_mu</code> y <code>pot_beta</code>, de forma (4725, 64).</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>datos = np.load(f&#x27;{carpeta}/datos_todas.npz&#x27;)              # cargamos las 105 personas desde Drive
+X, y, persona = datos[&#x27;X&#x27;], datos[&#x27;y&#x27;], datos[&#x27;persona&#x27;]
+
+freqs, P = welch(X, fs=160, nperseg=160, axis=-1)          # espectro de cada trocito y cada sensor: cuánta fuerza tiene cada frecuencia
+
+mu = (freqs &gt;= 8) &amp; (freqs &lt;= 13)                          # True en las frecuencias del ritmo mu
+beta = (freqs &gt;= 13) &amp; (freqs &lt;= 30)                       # True en las del ritmo beta
+
+pot_mu = np.log10(P[:, :, mu].mean(axis=-1))               # la &quot;barrita&quot; mu: media de la fuerza entre 8 y 13 Hz
+pot_beta = np.log10(P[:, :, beta].mean(axis=-1))           # la &quot;barrita&quot; beta: media entre 13 y 30 Hz
+
+print(&#x27;Espectro:&#x27;, P.shape)
+print(&#x27;Barrita mu:&#x27;, pot_mu.shape)
+print(&#x27;Barrita beta:&#x27;, pot_beta.shape)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-9">
+  <div class="cell-head"><span class="cell-n">Celda 9</span><h3>Puntuación de Fisher (pliegue 1)</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Define <code>fisher_por_sensor</code>: Fisher por persona y media entre personas. Lo calcula solo con las personas de entrenamiento del pliegue 1, suma mu y beta y ordena los sensores.</dd></div>
+    <div><dt>Entra</dt><dd><code>pot_mu</code>, <code>pot_beta</code> y el reparto en pliegues.</dd></div>
+    <div><dt>Sale</dt><dd><code>fisher</code>, <code>orden</code>, <code>nombres</code> y los 10 mejores sensores en pantalla.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>def fisher_por_sensor(pot, personas_grupo):                 # receta: Fisher de cada sensor, calculado persona a persona y luego la media
+    valores = []
+    for p in personas_grupo:                                # para cada persona del grupo...
+        izq = pot[(persona == p) &amp; (y == 1)]                # ...sus barritas de izquierda (sus ~23 trocitos × 64 sensores)
+        der = pot[(persona == p) &amp; (y == 2)]                # ...y las de derecha
+        f = (izq.mean(0) - der.mean(0))**2 / (izq.var(0) + der.var(0))   # la fórmula de Fisher, para los 64 sensores a la vez
+        valores.append(f)
+    return np.mean(valores, axis=0)                         # media entre personas: un Fisher por sensor
+
+# el mismo reparto que en la validación cruzada
+rng = np.random.default_rng(0)
+gente = rng.permutation(np.unique(persona))
+pliegues = np.array_split(gente, 4)
+resto = np.concatenate([pliegues[j] for j in range(4) if j != 0])   # todos menos el grupo 1 (que es el examen del pliegue 1)
+p_estudio = resto[16:]                                      # quitamos los 16 de validación: quedan los de estudio
+
+fisher = fisher_por_sensor(pot_mu, p_estudio) + fisher_por_sensor(pot_beta, p_estudio)   # Fisher mu + Fisher beta
+orden = np.argsort(fisher)[::-1]                            # ordena los sensores de mayor a menor Fisher: ¡el ranking!
+
+# los nombres de los sensores, para saber quién es quién
+archivo = eegbci.load_data(1, [4], update_path=True, verbose=False)[0]
+raw_tmp = mne.io.read_raw_edf(archivo, verbose=False)
+eegbci.standardize(raw_tmp)
+nombres = raw_tmp.ch_names
+
+print(&#x27;Los 10 mejores sensores (pliegue 1):&#x27;)
+for puesto, s in enumerate(orden[:10], start=1):
+    print(f&#x27;{puesto}. {nombres[s]}  (Fisher {fisher[s]:.3f})&#x27;)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-10">
+  <div class="cell-head"><span class="cell-n">Celda 10</span><h3>Mapa de la cabeza (pliegue 1)</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Muestra el puesto de C3 y dibuja el mapa de la cabeza coloreado según la puntuación de Fisher.</dd></div>
+    <div><dt>Entra</dt><dd><code>fisher</code>, <code>orden</code> y <code>nombres</code> de la celda 9.</dd></div>
+    <div><dt>Sale</dt><dd>Figura del ranking del pliegue 1.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>print(&#x27;C3 está en el puesto&#x27;, list(orden).index(nombres.index(&#x27;C3&#x27;)) + 1, &#x27;de 64&#x27;)   # ¿dónde ha quedado C3?
+
+raw_tmp.set_montage(&#x27;standard_1005&#x27;, on_missing=&#x27;ignore&#x27;)   # le decimos a MNE dónde está cada sensor en la cabeza
+
+fig, eje = plt.subplots(figsize=(6, 6))
+mne.viz.plot_topomap(fisher, raw_tmp.info, axes=eje, show=False,
+                     cmap=&#x27;Reds&#x27;, names=nombres)            # colorea la cabeza según el Fisher: más rojo = mejor sensor
+eje.set_title(&#x27;Ranking de sensores (Fisher mu + beta, pliegue 1)&#x27;)
+plt.show()</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-11">
+  <div class="cell-head"><span class="cell-n">Celda 11</span><h3>Ranking de los 4 pliegues</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Repite el ranking en cada pliegue, siempre con sus personas de entrenamiento, y dibuja los 4 mapas.</dd></div>
+    <div><dt>Entra</dt><dd>Lo calculado en las celdas 8, 9 y 10.</dd></div>
+    <div><dt>Sale</dt><dd><code>rankings_4_pliegues.npy</code> en Drive y los 10 mejores de cada pliegue.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>rankings = []                                               # aquí guardaremos el ranking de cada pliegue
+fig, ejes = plt.subplots(1, 4, figsize=(18, 5))             # 4 mapas, uno al lado del otro
+
+for k in range(4):                                          # para cada pliegue...
+    resto = np.concatenate([pliegues[j] for j in range(4) if j != k])   # todos menos el grupo del examen
+    p_estudio_k = resto[16:]                                # solo los de estudio
+    fisher_k = fisher_por_sensor(pot_mu, p_estudio_k) + fisher_por_sensor(pot_beta, p_estudio_k)
+    orden_k = np.argsort(fisher_k)[::-1]                    # su ranking
+    rankings.append(orden_k)
+
+    print(f&#x27;Pliegue {k + 1}, top 10:&#x27;, [nombres[s] for s in orden_k[:10]])
+    mne.viz.plot_topomap(fisher_k, raw_tmp.info, axes=ejes[k], show=False, cmap=&#x27;Reds&#x27;)
+    ejes[k].set_title(f&#x27;Pliegue {k + 1}&#x27;)
+
+plt.show()
+np.save(f&#x27;{carpeta}/rankings_4_pliegues.npy&#x27;, np.array(rankings))   # guardamos los 4 rankings en Drive
+print(&#x27;Rankings guardados en Drive&#x27;)</code></pre>
+  </div>
+</div></section><section class="f-section" id="condd"><h2><span class="n">5</span>5. Condición (d) y control C2</h2>
+<div class="cell" id="celda-12">
+  <div class="cell-head"><span class="cell-n">Celda 12</span><h3>Preparación de la condición (d)</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Carga datos y rankings, y define las funciones de esta parte: reparto de cada pliegue, <code>a_tensor</code> con selección de sensores, EEGNet para cualquier número de sensores, <code>predecir</code>, <code>entrenar</code> y <code>acierto_por_persona</code>.</dd></div>
+    <div><dt>Entra</dt><dd><code>datos_todas.npz</code> y <code>rankings_4_pliegues.npy</code>.</dd></div>
+    <div><dt>Sale</dt><dd>Funciones listas y comprobación en pantalla.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>import copy
+import pandas as pd                                            # para guardar resultados en tablas
+
+# ---------- DATOS Y RANKING (desde Drive) ----------
+datos = np.load(f&#x27;{carpeta}/datos_todas.npz&#x27;)
+X, y, persona = datos[&#x27;X&#x27;], datos[&#x27;y&#x27;], datos[&#x27;persona&#x27;]
+rankings = np.load(f&#x27;{carpeta}/rankings_4_pliegues.npy&#x27;)       # el ranking de cada pliegue, calculado el miércoles
+
+archivo = eegbci.load_data(1, [4], update_path=True, verbose=False)[0]   # una grabación cualquiera, solo para los nombres
+raw_tmp = mne.io.read_raw_edf(archivo, verbose=False)
+eegbci.standardize(raw_tmp)
+nombres = raw_tmp.ch_names                                      # los 64 nombres, en el mismo orden que en X
+
+# ---------- EL MISMO REPARTO DE PERSONAS DE SIEMPRE ----------
+rng = np.random.default_rng(0)
+gente = rng.permutation(np.unique(persona))
+pliegues = np.array_split(gente, 4)
+
+def grupos_del_pliegue(k):                                      # devuelve las personas de estudio, validación y examen del pliegue k
+    p_examen = pliegues[k]
+    resto = np.concatenate([pliegues[j] for j in range(4) if j != k])
+    return resto[16:], resto[:16], p_examen
+
+def a_tensor(personas_grupo, sensores=None):                    # ejemplos de un grupo, opcionalmente solo con algunos sensores
+    m = np.isin(persona, personas_grupo)
+    Xg = X[m] if sensores is None else X[m][:, sensores, :]    # si me das una lista de sensores, me quedo solo con esos
+    Xt = torch.tensor(Xg * 1e6, dtype=torch.float32).unsqueeze(1)
+    yt = torch.tensor(y[m] - 1)
+    return Xt, yt, persona[m]                                   # también devuelvo de quién es cada ejemplo
+
+# ---------- LA RED Y EL ENTRENAMIENTO (igual que en la condición a) ----------
+def crear_eegnet(n_sensores=64, n_medidas=320):
+    return nn.Sequential(
+        nn.Conv2d(1, 8, (1, 80), padding=&#x27;same&#x27;, bias=False), nn.BatchNorm2d(8),
+        nn.Conv2d(8, 16, (n_sensores, 1), groups=8, bias=False), nn.BatchNorm2d(16), nn.ELU(),
+        nn.AvgPool2d((1, 4)), nn.Dropout(0.25),
+        nn.Conv2d(16, 16, (1, 16), padding=&#x27;same&#x27;, groups=16, bias=False), nn.Conv2d(16, 16, 1, bias=False),
+        nn.BatchNorm2d(16), nn.ELU(), nn.AvgPool2d((1, 8)), nn.Dropout(0.25),
+        nn.Flatten(), nn.Linear(16 * (n_medidas // 32), 2),
+    )
+
+def predecir(red, Xt):                                          # las respuestas de la red (0 izquierda, 1 derecha)
+    red.eval()
+    with torch.no_grad():
+        return torch.cat([red(Xt[i:i + 256].to(dispositivo)).argmax(1).cpu() for i in range(0, len(Xt), 256)])
+
+def entrenar(X_est, y_est, X_val, y_val, n_sensores=64, max_epocas=100, semilla=0):
+    torch.manual_seed(semilla)
+    red = crear_eegnet(n_sensores).to(dispositivo)
+    optimizador = torch.optim.Adam(red.parameters(), lr=0.001)
+    criterio = nn.CrossEntropyLoss()
+    mejor_val, mejor_epoca, mejor_copia = 0, 0, None
+    for epoca in range(1, max_epocas + 1):
+        red.train()
+        orden = torch.randperm(len(X_est))
+        for i in range(0, len(X_est), 32):
+            lote = orden[i:i + 32]
+            xb, yb = X_est[lote].to(dispositivo), y_est[lote].to(dispositivo)
+            optimizador.zero_grad()
+            criterio(red(xb), yb).backward()
+            optimizador.step()
+        val = (predecir(red, X_val) == y_val).float().mean().item()   # el palillo
+        if val &gt; mejor_val:
+            mejor_val, mejor_epoca, mejor_copia = val, epoca, copy.deepcopy(red.state_dict())
+    red.load_state_dict(mejor_copia)
+    return red, mejor_val, mejor_epoca
+
+def acierto_por_persona(pred, yt, quien):                       # NUEVO: el % de acierto de cada persona del examen
+    pred, yt = pred.numpy(), yt.numpy()
+    return {int(p): float((pred[quien == p] == yt[quien == p]).mean()) for p in np.unique(quien)}
+
+# ---------- COMPROBACIÓN ----------
+print(&#x27;Rankings:&#x27;, rankings.shape)
+print(&#x27;Los 8 mejores del pliegue 1:&#x27;, [nombres[s] for s in rankings[0][:8]])</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-13">
+  <div class="cell-head"><span class="cell-n">Celda 13</span><h3>Pliegue 1: gorros de 8, 16 y 32 y control C2</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Entrena una red para cada gorro (los 8, 16 y 32 mejores del ranking) y otra solo con los 8 sensores frontales (control C2). Guarda el acierto de cada persona.</dd></div>
+    <div><dt>Entra</dt><dd>Funciones de la celda 12.</dd></div>
+    <div><dt>Sale</dt><dd><code>resultados_pliegue1_d_y_control.csv</code> en Drive.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>frontales = [&#x27;Fp1&#x27;, &#x27;Fpz&#x27;, &#x27;Fp2&#x27;, &#x27;AF7&#x27;, &#x27;AF3&#x27;, &#x27;AFz&#x27;, &#x27;AF4&#x27;, &#x27;AF8&#x27;]   # los 8 sensores de la frente, junto a los ojos
+
+k = 0                                                           # pliegue 1 (Python cuenta desde 0)
+p_est, p_val, p_exa = grupos_del_pliegue(k)
+
+configuraciones = {                                             # nombre del experimento -&gt; lista de sensores
+    &#x27;d_8&#x27;:  list(rankings[k][:8]),                              # los 8 mejores del ranking
+    &#x27;d_16&#x27;: list(rankings[k][:16]),                             # los 16 mejores
+    &#x27;d_32&#x27;: list(rankings[k][:32]),                             # los 32 mejores
+    &#x27;C2_frontales&#x27;: [nombres.index(n) for n in frontales],      # control: solo la frente
+}
+
+filas = []                                                      # aquí guardamos el acierto de cada persona
+for nombre_exp, sensores in configuraciones.items():
+    X_est, y_est, _ = a_tensor(p_est, sensores)
+    X_val, y_val, _ = a_tensor(p_val, sensores)
+    X_exa, y_exa, quien = a_tensor(p_exa, sensores)
+
+    red, mejor_val, mejor_epoca = entrenar(X_est, y_est, X_val, y_val, n_sensores=len(sensores))
+    pred = predecir(red, X_exa)
+    nota = (pred == y_exa).float().mean().item()
+    print(f&#x27;{nombre_exp}: {len(sensores)} sensores | mejor época {mejor_epoca} | validación {mejor_val:.1%} | EXAMEN {nota:.1%}&#x27;)
+
+    for p, a in acierto_por_persona(pred, y_exa, quien).items():
+        filas.append({&#x27;experimento&#x27;: nombre_exp, &#x27;n_sensores&#x27;: len(sensores), &#x27;pliegue&#x27;: k + 1, &#x27;persona&#x27;: p, &#x27;acierto&#x27;: a})
+
+tabla = pd.DataFrame(filas)
+tabla.to_csv(f&#x27;{carpeta}/resultados_pliegue1_d_y_control.csv&#x27;, index=False)   # guardado en Drive
+print(&#x27;Guardado en Drive:&#x27;, len(tabla), &#x27;filas&#x27;)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-14">
+  <div class="cell-head"><span class="cell-n">Celda 14</span><h3>Pliegues 2, 3 y 4</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Repite lo anterior en los otros tres pliegues, cada uno con su propio ranking, y resume los 4.</dd></div>
+    <div><dt>Entra</dt><dd>El CSV del pliegue 1 y las funciones de la celda 12.</dd></div>
+    <div><dt>Sale</dt><dd><code>resultados_d_y_control_4pliegues.csv</code> y la media ± desviación de cada experimento.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>tabla = pd.read_csv(f&#x27;{carpeta}/resultados_pliegue1_d_y_control.csv&#x27;)   # cargamos lo del pliegue 1, que ya está hecho
+
+for k in [1, 2, 3]:                                             # pliegues 2, 3 y 4 (Python cuenta desde 0)
+    p_est, p_val, p_exa = grupos_del_pliegue(k)
+    configuraciones = {                                         # cada pliegue usa SU propio ranking
+        &#x27;d_8&#x27;:  list(rankings[k][:8]),
+        &#x27;d_16&#x27;: list(rankings[k][:16]),
+        &#x27;d_32&#x27;: list(rankings[k][:32]),
+        &#x27;C2_frontales&#x27;: [nombres.index(n) for n in frontales],
+    }
+    filas = []
+    for nombre_exp, sensores in configuraciones.items():
+        X_est, y_est, _ = a_tensor(p_est, sensores)
+        X_val, y_val, _ = a_tensor(p_val, sensores)
+        X_exa, y_exa, quien = a_tensor(p_exa, sensores)
+        red, mejor_val, mejor_epoca = entrenar(X_est, y_est, X_val, y_val, n_sensores=len(sensores))
+        pred = predecir(red, X_exa)
+        nota = (pred == y_exa).float().mean().item()
+        print(f&#x27;Pliegue {k + 1} | {nombre_exp}: EXAMEN {nota:.1%} (mejor época {mejor_epoca})&#x27;)
+        for p, a in acierto_por_persona(pred, y_exa, quien).items():
+            filas.append({&#x27;experimento&#x27;: nombre_exp, &#x27;n_sensores&#x27;: len(sensores), &#x27;pliegue&#x27;: k + 1, &#x27;persona&#x27;: p, &#x27;acierto&#x27;: a})
+
+    tabla = pd.concat([tabla, pd.DataFrame(filas)])
+    tabla.to_csv(f&#x27;{carpeta}/resultados_d_y_control_4pliegues.csv&#x27;, index=False)   # guardamos después de cada pliegue
+    print(f&#x27;--- Pliegue {k + 1} guardado en Drive ---&#x27;)
+
+# ---------- RESUMEN DE LOS 4 PLIEGUES ----------
+por_pliegue = tabla.groupby([&#x27;experimento&#x27;, &#x27;pliegue&#x27;])[&#x27;acierto&#x27;].mean().unstack() * 100   # % de acierto de cada experimento en cada pliegue
+por_pliegue[&#x27;media&#x27;] = por_pliegue[[1, 2, 3, 4]].mean(axis=1)
+por_pliegue[&#x27;desviación&#x27;] = por_pliegue[[1, 2, 3, 4]].std(axis=1, ddof=0)
+print(por_pliegue.round(1))</code></pre>
+  </div>
+</div></section><section class="f-section" id="ojos"><h2><span class="n">6</span>6. Controles de movimientos oculares</h2>
+<div class="cell" id="celda-15">
+  <div class="cell-head"><span class="cell-n">Celda 15</span><h3>Sensores de ojos en el ranking</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Cuenta cuántos sensores cercanos a los ojos aparecen entre los 32 mejores de cada pliegue.</dd></div>
+    <div><dt>Entra</dt><dd><code>rankings</code> y <code>nombres</code>.</dd></div>
+    <div><dt>Sale</dt><dd>Lista por pliegue en pantalla.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>zona_ojos = [&#x27;Fp1&#x27;, &#x27;Fpz&#x27;, &#x27;Fp2&#x27;, &#x27;AF7&#x27;, &#x27;AF3&#x27;, &#x27;AFz&#x27;, &#x27;AF4&#x27;, &#x27;AF8&#x27;, &#x27;F7&#x27;, &#x27;F8&#x27;, &#x27;F5&#x27;, &#x27;F6&#x27;]   # frente y laterales cercanos a los ojos
+
+for k in range(4):
+    top32 = [nombres[s] for s in rankings[k][:32]]
+    en_ojos = [n for n in top32 if n in zona_ojos]
+    print(f&#x27;Pliegue {k + 1}: {len(en_ojos)} sensores cerca de los ojos en el top 32 -&gt; {en_ojos}&#x27;)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-16">
+  <div class="cell-head"><span class="cell-n">Celda 16</span><h3>Datos con ventana desplazada (0,5-2,5 s)</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Misma receta de preparación, pero cortando cada intento de 0,5 a 2,5 s. Vuelve a descargar y procesar a las 105 personas.</dd></div>
+    <div><dt>Entra</dt><dd>Archivos de PhysioNet.</dd></div>
+    <div><dt>Sale</dt><dd><code>datos_todas_tardia_05_25.npz</code> en Drive.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>def preparar_persona_tardia(persona):                          # la misma receta, pero recortando de 0,5 a 2,5 s
+    archivos = eegbci.load_data(persona, [4, 8, 12], update_path=True, verbose=False)
+    raws = [mne.io.read_raw_edf(f, preload=True, verbose=False) for f in archivos]
+    raw = mne.concatenate_raws(raws, verbose=False)
+    eegbci.standardize(raw)
+    raw.filter(4., 40., verbose=False)
+    eventos, _ = mne.events_from_annotations(raw, event_id={&#x27;T1&#x27;: 1, &#x27;T2&#x27;: 2}, verbose=False)
+    epochs = mne.Epochs(raw, eventos, event_id={&#x27;izquierda&#x27;: 1, &#x27;derecha&#x27;: 2},
+                        tmin=0.5, tmax=2.5 - 1/160,            # &lt;- LO ÚNICO QUE CAMBIA: empieza a los 0,5 s
+                        baseline=None, preload=True, verbose=False)
+    return epochs.get_data(), epochs.events[:, 2]
+
+X_lista, y_lista, quien_lista = [], [], []
+for p in np.unique(persona):                                    # las mismas 105 personas de siempre
+    Xp, yp = preparar_persona_tardia(int(p))
+    X_lista.append(Xp.astype(np.float32))
+    y_lista.append(yp)
+    quien_lista.append(np.full(len(yp), p))
+    if p % 10 == 0:
+        print(&#x27;Vamos por la persona&#x27;, p)
+
+X_tardia = np.concatenate(X_lista)
+y_tardia = np.concatenate(y_lista)
+persona_tardia = np.concatenate(quien_lista)
+print(X_tardia.shape)
+np.savez_compressed(f&#x27;{carpeta}/datos_todas_tardia_05_25.npz&#x27;, X=X_tardia, y=y_tardia, persona=persona_tardia)
+print(&#x27;Guardado en Drive&#x27;)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-17">
+  <div class="cell-head"><span class="cell-n">Celda 17</span><h3>Control C1: entrenar con la ventana desplazada</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Sustituye los datos por los de la ventana desplazada y entrena con 64 sensores y con los 8 frontales en los 4 pliegues.</dd></div>
+    <div><dt>Entra</dt><dd><code>datos_todas_tardia_05_25.npz</code>, las funciones de la celda 12 y <code>frontales</code> de la celda 13.</dd></div>
+    <div><dt>Sale</dt><dd><code>resultados_ventana_tardia.csv</code> y su resumen.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code># Cambiamos los datos por los de la ventana tardía (las recetas usan X, y, persona, así que basta con reemplazarlos)
+datos_t = np.load(f&#x27;{carpeta}/datos_todas_tardia_05_25.npz&#x27;)
+X, y, persona = datos_t[&#x27;X&#x27;], datos_t[&#x27;y&#x27;], datos_t[&#x27;persona&#x27;]
+
+experimentos = {
+    &#x27;a_64_tardia&#x27;: None,                                        # None = todos los sensores
+    &#x27;C2_frontales_tardia&#x27;: [nombres.index(n) for n in frontales],
+}
+
+filas = []
+for k in range(4):
+    p_est, p_val, p_exa = grupos_del_pliegue(k)
+    for nombre_exp, sensores in experimentos.items():
+        n = 64 if sensores is None else len(sensores)
+        X_est, y_est, _ = a_tensor(p_est, sensores)
+        X_val, y_val, _ = a_tensor(p_val, sensores)
+        X_exa, y_exa, quien = a_tensor(p_exa, sensores)
+        red, mejor_val, mejor_epoca = entrenar(X_est, y_est, X_val, y_val, n_sensores=n)
+        pred = predecir(red, X_exa)
+        nota = (pred == y_exa).float().mean().item()
+        print(f&#x27;Pliegue {k + 1} | {nombre_exp}: EXAMEN {nota:.1%}&#x27;)
+        for p, a in acierto_por_persona(pred, y_exa, quien).items():
+            filas.append({&#x27;experimento&#x27;: nombre_exp, &#x27;n_sensores&#x27;: n, &#x27;pliegue&#x27;: k + 1, &#x27;persona&#x27;: p, &#x27;acierto&#x27;: a})
+    pd.DataFrame(filas).to_csv(f&#x27;{carpeta}/resultados_ventana_tardia.csv&#x27;, index=False)   # guardamos tras cada pliegue
+
+tabla_t = pd.DataFrame(filas)
+res = tabla_t.groupby([&#x27;experimento&#x27;, &#x27;pliegue&#x27;])[&#x27;acierto&#x27;].mean().unstack() * 100
+res[&#x27;media&#x27;] = res[[1, 2, 3, 4]].mean(axis=1)
+res[&#x27;desviación&#x27;] = res[[1, 2, 3, 4]].std(axis=1, ddof=0)
+print(res.round(1))</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-18">
+  <div class="cell-head"><span class="cell-n">Celda 18</span><h3>Ranking simétrico sin ojos</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Vuelve a la ventana de 0 a 2 s. Define <code>espejo</code> y <code>ranking_simetrico</code>: elige los sensores por parejas simétricas, ordenadas por la posición media de los dos en el ranking, sin los 12 sensores cercanos a los ojos. Entrena los gorros de 8, 16 y 32 en los 4 pliegues.</dd></div>
+    <div><dt>Entra</dt><dd><code>datos</code> de la celda 12, <code>rankings</code> y <code>nombres</code>.</dd></div>
+    <div><dt>Sale</dt><dd><code>resultados_d_simetrico_sin_ojos.csv</code> y su resumen.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>import re
+
+X, y, persona = datos[&#x27;X&#x27;], datos[&#x27;y&#x27;], datos[&#x27;persona&#x27;]       # volvemos a la ventana de 0 a 2 s
+
+zona_ojos = [&#x27;Fp1&#x27;, &#x27;Fpz&#x27;, &#x27;Fp2&#x27;, &#x27;AF7&#x27;, &#x27;AF3&#x27;, &#x27;AFz&#x27;, &#x27;AF4&#x27;, &#x27;AF8&#x27;, &#x27;F7&#x27;, &#x27;F8&#x27;, &#x27;F5&#x27;, &#x27;F6&#x27;]
+
+def espejo(nombre):                                             # el sensor simétrico del otro lado: C3 &lt;-&gt; C4, T9 &lt;-&gt; T10...
+    letras, num = re.match(r&#x27;([A-Za-z]+?)(\d+|z)$&#x27;, nombre).groups()
+    if num == &#x27;z&#x27;:                                              # los del centro son su propio espejo
+        return nombre
+    n = int(num)
+    return f&#x27;{letras}{n + 1 if n % 2 == 1 else n - 1}&#x27;         # impar (izquierda) -&gt; siguiente par (derecha), y al revés
+
+def ranking_simetrico(orden, n_total, excluir):                 # elige n_total sensores por parejas, sin la zona de los ojos
+    posicion = {s: i for i, s in enumerate(orden)}              # puesto de cada sensor en el ranking de Fisher
+    unidades, vistos = [], set()
+    for s in orden:
+        if s in vistos or nombres[s] in excluir:
+            continue
+        e = nombres.index(espejo(nombres[s]))
+        grupo = [s] if e == s else [s, e]                       # una pareja, o un sensor solo si es del centro
+        vistos.update(grupo)
+        if nombres[e] in excluir:
+            continue
+        unidades.append((np.mean([posicion[g] for g in grupo]), grupo))   # puesto medio de la pareja
+    unidades.sort(key=lambda u: u[0])                           # parejas de mejor a peor
+    elegidos = []
+    for _, grupo in unidades:
+        if len(elegidos) + len(grupo) &lt;= n_total:
+            elegidos += grupo
+        if len(elegidos) == n_total:
+            break
+    return elegidos
+
+print(&#x27;Gorro de 8 simétrico sin ojos (pliegue 1):&#x27;, [nombres[s] for s in ranking_simetrico(rankings[0], 8, zona_ojos)])
+
+filas = []
+for k in range(4):
+    p_est, p_val, p_exa = grupos_del_pliegue(k)
+    for n_total in [8, 16, 32]:
+        sensores = ranking_simetrico(rankings[k], n_total, zona_ojos)
+        nombre_exp = f&#x27;d_sim_{n_total}&#x27;
+        X_est, y_est, _ = a_tensor(p_est, sensores)
+        X_val, y_val, _ = a_tensor(p_val, sensores)
+        X_exa, y_exa, quien = a_tensor(p_exa, sensores)
+        red, mejor_val, mejor_epoca = entrenar(X_est, y_est, X_val, y_val, n_sensores=len(sensores))
+        pred = predecir(red, X_exa)
+        nota = (pred == y_exa).float().mean().item()
+        print(f&#x27;Pliegue {k + 1} | {nombre_exp}: EXAMEN {nota:.1%}&#x27;)
+        for p, a in acierto_por_persona(pred, y_exa, quien).items():
+            filas.append({&#x27;experimento&#x27;: nombre_exp, &#x27;n_sensores&#x27;: len(sensores), &#x27;pliegue&#x27;: k + 1, &#x27;persona&#x27;: p, &#x27;acierto&#x27;: a})
+    pd.DataFrame(filas).to_csv(f&#x27;{carpeta}/resultados_d_simetrico_sin_ojos.csv&#x27;, index=False)
+
+tabla_s = pd.DataFrame(filas)
+res = tabla_s.groupby([&#x27;experimento&#x27;, &#x27;pliegue&#x27;])[&#x27;acierto&#x27;].mean().unstack() * 100
+res[&#x27;media&#x27;] = res[[1, 2, 3, 4]].mean(axis=1)
+res[&#x27;desviación&#x27;] = res[[1, 2, 3, 4]].std(axis=1, ddof=0)
+print(res.round(1))</code></pre>
+  </div>
+</div></section><section class="f-section" id="estadistica"><h2><span class="n">7</span>7. Estadística</h2>
+<div class="cell" id="celda-19">
+  <div class="cell-head"><span class="cell-n">Celda 19</span><h3>Leer los resultados</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Monta Drive y abre los tres CSV de resultados para ver cómo están organizados.</dd></div>
+    <div><dt>Entra</dt><dd>Los CSV de las celdas 14, 17 y 18.</dd></div>
+    <div><dt>Sale</dt><dd>Vista previa de cada tabla.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code># Montamos el Drive para poder leer los resultados que guardamos esta mañana
+from google.colab import drive
+drive.mount(&#x27;/content/drive&#x27;)
+
+import pandas as pd
+import numpy as np
+
+carpeta = &#x27;/content/drive/MyDrive/TFG_EEG&#x27;
+
+# Abrimos los CSV y les echamos un vistazo para ver cómo están organizados
+for archivo in [&#x27;resultados_d_y_control_4pliegues.csv&#x27;,
+                &#x27;resultados_ventana_tardia.csv&#x27;,
+                &#x27;resultados_d_simetrico_sin_ojos.csv&#x27;]:
+    tabla = pd.read_csv(f&#x27;{carpeta}/{archivo}&#x27;)
+    print(&#x27;====&#x27;, archivo)
+    print(&#x27;Tamaño (filas, columnas):&#x27;, tabla.shape)
+    print(&#x27;Columnas:&#x27;, list(tabla.columns))
+    print(tabla.head(3))   # las 3 primeras filas, para ver la pinta
+    print()</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-20">
+  <div class="cell-head"><span class="cell-n">Celda 20</span><h3>Tabla persona × experimento</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Junta las tres tablas en una en la que cada fila es una persona y cada columna un experimento. También abre el archivo de la condición (a).</dd></div>
+    <div><dt>Entra</dt><dd>Los tres CSV y <code>resultados_a_64.npy</code>.</dd></div>
+    <div><dt>Sale</dt><dd>Tabla <code>ancho</code> (105 personas) y medias por experimento.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code># Juntamos las tres tablas en una sola (una debajo de otra)
+largo = pd.concat([pd.read_csv(f&#x27;{carpeta}/{a}&#x27;) for a in
+                   [&#x27;resultados_d_y_control_4pliegues.csv&#x27;,
+                    &#x27;resultados_ventana_tardia.csv&#x27;,
+                    &#x27;resultados_d_simetrico_sin_ojos.csv&#x27;]])
+
+# La &quot;giramos&quot;: cada persona es una fila y cada experimento una columna
+ancho = largo.pivot(index=&#x27;persona&#x27;, columns=&#x27;experimento&#x27;, values=&#x27;acierto&#x27;)
+
+print(&#x27;Tamaño de la tabla ancha:&#x27;, ancho.shape)
+print(&#x27;Experimentos:&#x27;, list(ancho.columns))
+print()
+print(&#x27;Media de cada experimento (debería cuadrar con lo de esta mañana):&#x27;)
+print((ancho.mean() * 100).round(1))
+
+# Miramos qué hay dentro del archivo de la condición (a)
+a64 = np.load(f&#x27;{carpeta}/resultados_a_64.npy&#x27;, allow_pickle=True)
+print()
+print(&#x27;Archivo de (a): tipo&#x27;, type(a64), &#x27;| forma&#x27;, a64.shape)
+print(a64[:5] if a64.ndim &gt; 0 else a64)</code></pre>
+  </div>
+</div>
+<div class="cell" id="celda-21">
+  <div class="cell-head"><span class="cell-n">Celda 21</span><h3>Test de Wilcoxon pareado</h3></div>
+  <dl class="cell-meta">
+    <div><dt>Qué hace</dt><dd>Para cada comparación calcula la diferencia media por persona, cuántas personas mejoran, empeoran o empatan, y el valor p.</dd></div>
+    <div><dt>Entra</dt><dd>Tabla <code>ancho</code> de la celda 20.</dd></div>
+    <div><dt>Sale</dt><dd>Resultado de las 4 comparaciones en pantalla. La corrección de Holm no está en esta celda: se ha calculado aparte.</dd></div>
+  </dl>
+  <div class="code-wrap">
+    <button class="copy-code" type="button">Copiar</button>
+    <pre><code>from scipy.stats import wilcoxon
+
+# Cada comparación: (columna A, columna B, la pregunta que responde)
+comparaciones = [
+    (&#x27;d_sim_8&#x27;,      &#x27;d_8&#x27;,      &#x27;¿Parejas simétricas mejoran el gorro de 8?&#x27;),
+    (&#x27;d_sim_32&#x27;,     &#x27;d_32&#x27;,     &#x27;¿Quitar los ojos cambia el gorro de 32?&#x27;),
+    (&#x27;C2_frontales&#x27;, &#x27;d_sim_8&#x27;,  &#x27;¿La frente gana a los 8 motores?&#x27;),
+    (&#x27;d_sim_16&#x27;,     &#x27;d_sim_8&#x27;,  &#x27;¿16 sensores aportan algo frente a 8?&#x27;),
+]
+
+for A, B, pregunta in comparaciones:
+    dif = ancho[A] - ancho[B]          # una resta por persona: 105 diferencias
+    mejoran = (dif &gt; 0).sum()          # personas a las que A les va mejor
+    empeoran = (dif &lt; 0).sum()         # personas a las que A les va peor
+    empates = (dif == 0).sum()         # personas que sacan lo mismo
+    estad, p = wilcoxon(ancho[A], ancho[B])   # el test pareado
+    print(f&#x27;{pregunta}&#x27;)
+    print(f&#x27;   {A} - {B}: diferencia media {dif.mean()*100:+.1f} puntos&#x27;)
+    print(f&#x27;   A mejor en {mejoran} personas, peor en {empeoran}, empate en {empates}&#x27;)
+    print(f&#x27;   p-valor = {p:.2g}&#x27;)
+    print()</code></pre>
+  </div>
+</div></section>
+
+<nav class="pager" aria-label="Navegación entre secciones"><a class="prev" href="resultados.html"><small>← Anterior</small><span>Resultados</span></a><a class="next" href="decisiones.html"><small>Siguiente →</small><span>Decisiones y preguntas</span></a></nav>
+  </main>
+
+  <footer>
+    <div class="wrap">Yassmine Lazaar Boumahdi · TFG · Universidad Politécnica de Cartagena · Curso 2026-2027 · <a href="index.html">Volver al inicio</a></div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var icon = document.getElementById('themeIcon');
+      var label = document.getElementById('themeLabel');
+      var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+      function apply(t) {
+        root.setAttribute('data-theme', t);
+        icon.innerHTML = t === 'dark' ? SUN : MOON;
+        label.textContent = t === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      }
+      var saved = null;
+      try { saved = localStorage.getItem('tfg-theme'); } catch (e) {}
+      apply(saved === 'light' ? 'light' : 'dark');
+      document.getElementById('themeBtn').addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        apply(next);
+        try { localStorage.setItem('tfg-theme', next); } catch (e) {}
+      });
+    })();
+
+    document.querySelectorAll('.copy-code').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var txt = btn.parentElement.querySelector('code').textContent;
+        function ok() { btn.textContent = 'Copiado ✓'; setTimeout(function () { btn.textContent = 'Copiar'; }, 1600); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+          ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} document.body.removeChild(ta);
+        }
+      });
+    });
+
+  </script>
+</body>
+</html>
