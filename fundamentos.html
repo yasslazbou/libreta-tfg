@@ -782,6 +782,12 @@
     .ps .prob b { color: var(--bad); }
     .ps .sol b { color: var(--ok); }
     .ps p { margin: 0; }
+    .ps .sol.sust { background: var(--surface); border-style: dashed; }
+    .ps .sol.sust b { color: var(--text-muted); }
+    .ps .sol.nueva { grid-column: 1 / -1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .ps .sol.nueva b { color: var(--accent); }
+    .formula { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-weight: 600; white-space: nowrap; }
+    .badge.sust { color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); }
 
     /* Chips de sensores */
     .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
@@ -982,7 +988,7 @@
 <section class="f-section" id="motivacion"><h2><span class="n">1</span>Motivación</h2>
 <ul class="points">
   <li><strong>Controlar dispositivos con el cerebro.</strong> Las interfaces cerebro-computador (BCI) convierten la actividad cerebral en órdenes para un dispositivo. Son especialmente útiles para personas que no pueden moverse.</li>
-  <li><strong>El EEG de laboratorio no sale del laboratorio.</strong> Los equipos de EEG de investigación usan gorros de 64 sensores: caros, incómodos y lentos de colocar. Para usar una BCI en el día a día hacen falta dispositivos portátiles (wearables) con pocos sensores.</li>
+  <li><strong>El EEG de laboratorio no sale del laboratorio.</strong> Los equipos de EEG de investigación usan 64 sensores: son caros, incómodos y lentos de colocar. Para usar una BCI en el día a día hacen falta dispositivos portátiles (wearables) con pocos sensores.</li>
   <li><strong>Los cascos comerciales no miran donde hace falta.</strong> Los cascos de EEG comerciales con pocos sensores no están pensados para la imaginación motora: muchos ni siquiera tienen sensores sobre la zona del cerebro que controla las manos.</li>
 </ul>
 </section><section class="f-section" id="eeg"><h2><span class="n">2</span>El EEG</h2>
@@ -1021,7 +1027,30 @@
   <figcaption>Sensores Fp, AF, F7 y F8, los más expuestos a los movimientos oculares.</figcaption>
   <div class="head-legend"><span><i style="border:2px dashed var(--wip)"></i>Sensores frontales (Fp, AF, F7/F8)</span></div>
 </figure>
-<p>Esto es importante en este TFG: ver <a href="sensores.html#ojos">qué sensores se excluyen</a> y <a href="experimentos.html#controles">cómo se mide el efecto de los ojos</a>.</p>
+<p>Esto es importante en este TFG: ver <a href="#ica">cómo se limpian con ICA</a> y <a href="experimentos.html#controles">cómo se mide el efecto de los ojos</a>.</p>
+</section><section class="f-section" id="ica"><h2><span class="n">7</span>ICA explicado</h2>
+<div class="kv">
+  <div><b>Problema</b>Cada electrodo graba una <strong>mezcla</strong> de fuentes: cerebro, ojos, músculos y ruido. Modelo: <span class="formula">x = A·s</span> (x = lo que miden los electrodos, s = las fuentes, A = cómo se mezclan).</div>
+  <div><b>Idea</b>Las fuentes son <strong>independientes</strong> entre sí (los ojos no dependen de la corteza motora). El ICA busca la «receta de desmezcla» <span class="formula">W</span> tal que <span class="formula">s = W·x</span> salga lo más independiente posible.</div>
+  <div><b>Ejemplo de la fiesta</b>64 micrófonos graban la mezcla de voces y música. El ICA separa las voces y la música, se borra la música y se vuelven a montar las 64 grabaciones sin ella. No se pierde ningún micrófono.</div>
+  <div><b>Identificación</b>El ICA no etiqueta las componentes: las oculares se reconocen porque se parecen mucho a lo que captan Fp1, Fp2, F7 y F8.</div>
+</div>
+<div class="box aviso">
+  <p><strong>Importante: «ocular» son dos cosas distintas.</strong></p>
+  <ol style="margin:0">
+    <li><strong>Artefacto:</strong> la señal eléctrica del propio ojo al moverse o parpadear (el ojo es como una pequeña pila). <strong>El ICA la quita.</strong></li>
+    <li><strong>Actividad cerebral de mirar y atender</strong> hacia un lado. <strong>El ICA no la quita</strong>, porque es cerebro.</li>
+  </ol>
+</div>
+<h3>Justificación de los parámetros del ICA</h3>
+<ul class="points">
+  <li><strong>20 componentes.</strong> Regla práctica de unas 20 × n² muestras para un ICA fiable (<a href="bibliografia.html#ica">Onton et al., 2006</a>); «unas pocas veces n²» según <a href="bibliografia.html#ica">Delorme y Makeig (2004)</a>. Con unas 60.000 muestras por persona, 20 componentes tienen margen de sobra; 64 irían justas. La regla no es fija (Makeig).</li>
+  <li><strong>Crítica conocida.</strong> Reducir la dimensión con PCA antes del ICA empeora la calidad de las componentes cerebrales (<a href="bibliografia.html#ica">Artoni, Delorme y Makeig, 2018</a>). Respuesta: el objetivo aquí son las componentes oculares, que son las de mayor varianza. <span class="tag-pend">[PENDIENTE]</span> Comprobación de robustez con 20, 30 y todas las componentes en unas 15 personas.</li>
+  <li><strong>Copia filtrada a 1 Hz para entrenar el ICA.</strong> El filtrado paso alto de 1-2 Hz antes del ICA da buenos resultados en relación señal-ruido y en acierto de clasificación (<a href="bibliografia.html#ica">Winkler et al., 2015</a>).</li>
+  <li><strong>Umbral z = 3.</strong> Valor por defecto de MNE en <code>find_bads_eog</code>.</li>
+  <li><strong>Máximo 3 componentes.</strong> Decisión propia: las fuentes oculares típicas son 2 (vertical y horizontal). Solo 3 de 105 personas llegaron al tope.</li>
+</ul>
+<p class="muted">Cómo se aplica en este trabajo: ver <a href="experimentos.html#ica">Experimentos</a>.</p>
 </section>
 
 <div class="comment-page"><div class="comment-row"><a class="btn-comment" href="mailto:yassmine.lazaar@edu.upct.es?subject=%5BTFG%5D%20Fundamentos&amp;body=https%3A%2F%2Fyasslazbou.github.io%2Flibreta-tfg%2Ffundamentos.html%0D%0A%0D%0A%0D%0A">💬 Comentar esta página</a><span class="comment-alt">Si no se abre el correo, escríbeme a <a href="mailto:yassmine.lazaar@edu.upct.es">yassmine.lazaar@edu.upct.es</a></span></div></div>

@@ -782,6 +782,12 @@
     .ps .prob b { color: var(--bad); }
     .ps .sol b { color: var(--ok); }
     .ps p { margin: 0; }
+    .ps .sol.sust { background: var(--surface); border-style: dashed; }
+    .ps .sol.sust b { color: var(--text-muted); }
+    .ps .sol.nueva { grid-column: 1 / -1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .ps .sol.nueva b { color: var(--accent); }
+    .formula { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-weight: 600; white-space: nowrap; }
+    .badge.sust { color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); }
 
     /* Chips de sensores */
     .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
@@ -974,7 +980,7 @@
     <div class="wrap narrow">
       <p class="eyebrow">Selección de sensores</p>
       <h1>Sensores</h1>
-      <p class="lead">Cómo se ordenan los sensores y cómo se eligen los que forman cada gorro.</p>
+      <p class="lead">Cómo se ordenan los sensores y cómo se eligen los que forman cada topología reducida.</p>
     </div>
   </div>
 
@@ -999,28 +1005,30 @@
 </table></div>
 <ul class="points">
   <li><strong>El ranking es estable:</strong> C4, CP4 y CP6 son los tres primeros en los 4 pliegues, aunque cada pliegue usa personas distintas.</li>
-  <li><strong>Domina el hemisferio derecho:</strong> la zona motora derecha (C4, CP4) destaca más que la izquierda (C3, CP3) en todos los pliegues.</li>
+  <li><strong>Domina el hemisferio derecho:</strong> la zona motora derecha (C4, CP4) destaca más que la izquierda (C3, CP3) en todos los pliegues. La causa de este sesgo se investiga con el ICA, comparando el ranking antes y después de la limpieza (ver <a href="#simetria">Problema 1</a>).</li>
   <li><strong>Aparecen sensores posteriores</strong> (PO8, PO4, P8) en los pliegues 2, 3 y 4. Una posible explicación es la respuesta visual a la orden, que aparece a un lado de la pantalla; por eso se añadieron los <a href="experimentos.html#controles">controles C1 y C2</a>.</li>
 </ul>
-</section><section class="f-section" id="simetria"><h2><span class="n">5</span>Problema 1: un gorro en un solo lado</h2>
+</section><section class="f-section" id="simetria"><h2><span class="n">5</span>Problema 1: sesgo hacia el hemisferio derecho</h2>
 <div class="ps">
-  <div class="prob"><b>Problema detectado</b><p>El ranking sensor a sensor dejaba el gorro de 8 entero en el hemisferio derecho.</p></div>
-  <div class="sol"><b>Propuesta · pendiente de confirmar con el director</b><p>Elegir por <strong>parejas simétricas</strong>, ordenadas por la posición media de los dos sensores en el ranking. Los sensores de la línea media (z) cuentan solos.</p></div>
+  <div class="prob"><b>Problema detectado</b><p>El ranking sensor a sensor dejaba la topología reducida de 8 electrodos entera en el hemisferio derecho, aunque la tarea es simétrica.</p></div>
+  <div class="sol sust"><b>Propuesta inicial · sustituida</b><p>Elegir por <strong>parejas simétricas</strong>, ordenadas por la posición media de los dos sensores en el ranking. Los sensores de la línea media (z) cuentan solos.</p></div>
+  <div class="sol nueva"><b>Decisión de la reunión con los directores</b><p>En vez de taparlo con parejas simétricas, <strong>investigar la causa</strong> del sesgo con el ICA: comparar el ranking antes y después de la limpieza. Ver <a href="decisiones.html#decision-7">Decisiones</a>.</p></div>
 </div>
 <details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Pareja simétrica</dt><dd>Dos sensores en la misma posición, uno en cada hemisferio, por ejemplo C3 y C4.</dd><dt>Línea media (z)</dt><dd>Los sensores que están justo en el centro de la cabeza, de delante a atrás (Fz, Cz, Pz…). No tienen pareja.</dd><dt>Posición media en el ranking</dt><dd>Si C3 está en el puesto 2 y C4 en el 6, la pareja C3-C4 tiene posición media 4.</dd></dl></div></details></section><section class="f-section" id="ojos"><h2><span class="n">6</span>Problema 2: sensores cerca de los ojos</h2>
 <div class="ps">
   <div class="prob"><b>Problema detectado</b><p>El ranking incluía sensores cercanos a los ojos (F7, F8, AF7, AF8) entre los 32 mejores: de 1 a 4, según el pliegue.</p></div>
-  <div class="sol"><b>Propuesta · pendiente de confirmar con el director</b><p>Excluir de los candidatos estos 12 sensores:</p></div>
+  <div class="sol sust"><b>Solo como comparación</b><p>Excluir de los candidatos estos 12 sensores se mantiene solo como comparación. El método principal es la <a href="fundamentos.html#ica">limpieza con ICA</a>, que no quita ningún electrodo.</p></div>
 </div>
 <div class="sensor-chips"><span class="schip fuera">Fp1</span><span class="schip fuera">Fpz</span><span class="schip fuera">Fp2</span><span class="schip fuera">AF7</span><span class="schip fuera">AF3</span><span class="schip fuera">AFz</span><span class="schip fuera">AF4</span><span class="schip fuera">AF8</span><span class="schip fuera">F7</span><span class="schip fuera">F8</span><span class="schip fuera">F5</span><span class="schip fuera">F6</span></div>
-<p class="muted">Ver <a href="fundamentos.html#artefactos">por qué los ojos afectan a los sensores frontales</a> y <a href="decisiones.html#decisiones">la justificación de estas decisiones</a>.</p>
-</section><section class="f-section" id="ejemplo"><h2><span class="n">7</span>Ejemplo: gorro de 8 simétrico sin ojos (pliegue 1)</h2>
+<p class="muted">Ver <a href="fundamentos.html#artefactos">por qué los ojos afectan a los sensores frontales</a>, <a href="experimentos.html#sin-ojos">el experimento con 52 electrodos sin esta zona</a> y <a href="decisiones.html#decision-11">la decisión</a>.</p>
+</section><section class="f-section" id="ejemplo"><h2><span class="n">7</span>Ejemplo: topología reducida de 8 electrodos, simétrica y sin ojos (pliegue 1)</h2>
+<p class="muted">Corresponde a la propuesta inicial (parejas simétricas y sin la zona de los ojos).</p>
 <div class="sensor-chips"><span class="schip motor">C3</span><span class="schip motor">C4</span><span class="schip motor">CP3</span><span class="schip motor">CP4</span><span class="schip motor">CP5</span><span class="schip motor">CP6</span><span class="schip motor">P3</span><span class="schip motor">P4</span></div>
 <figure class="head-fig">
-  <svg id="headGorro" viewBox="0 0 420 430" role="img" aria-label="Gorro de 8 sensores del pliegue 1 y sensores excluidos"></svg>
+  <svg id="headGorro" viewBox="0 0 420 430" role="img" aria-label="Topología reducida de 8 electrodos del pliegue 1 y sensores excluidos"></svg>
   <figcaption>Vista desde arriba, con la nariz hacia arriba.</figcaption>
   <div class="head-legend">
-    <span><i style="background:var(--accent-fill)"></i>Gorro de 8 (pliegue 1)</span>
+    <span><i style="background:var(--accent-fill)"></i>Topología de 8 (pliegue 1)</span>
     <span><i style="border:2px dashed var(--wip)"></i>Excluidos por cercanía a los ojos</span>
   </div>
 </figure>

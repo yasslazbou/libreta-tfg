@@ -782,6 +782,12 @@
     .ps .prob b { color: var(--bad); }
     .ps .sol b { color: var(--ok); }
     .ps p { margin: 0; }
+    .ps .sol.sust { background: var(--surface); border-style: dashed; }
+    .ps .sol.sust b { color: var(--text-muted); }
+    .ps .sol.nueva { grid-column: 1 / -1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .ps .sol.nueva b { color: var(--accent); }
+    .formula { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-weight: 600; white-space: nowrap; }
+    .badge.sust { color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); }
 
     /* Chips de sensores */
     .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
@@ -997,8 +1003,10 @@
 </div>
 </section><section class="f-section" id="preprocesado"><h2><span class="n">4</span>Preprocesado</h2>
 <ol class="flow">
-  <li><strong>Unir las tres sesiones</strong> de cada persona.</li>
+  <li><strong>Descargar las sesiones 4, 8 y 12</strong> de cada persona.</li>
+  <li><strong>Unir las tres sesiones.</strong></li>
   <li><strong>Estandarizar los nombres de los sensores.</strong></li>
+  <li><strong>Limpieza de artefactos oculares con ICA</strong> <span class="muted">El ICA se entrena con una copia filtrada de 1 a 40 Hz y se quitan las componentes oculares. Detalle en <a href="experimentos.html#ica">Experimentos</a>.</span></li>
   <li><strong>Filtro paso banda de 4 a 40 Hz</strong> <span class="muted">FIR, de fase cero.</span></li>
   <li><strong>Cortar cada intento de 0 a 2 s</strong> <span class="muted">320 muestras por sensor.</span></li>
   <li><strong>Pasar a microvoltios.</strong></li>
@@ -1007,20 +1015,26 @@
 <div class="box aviso">
   <p>Como el objetivo aparece en un lateral de la pantalla, los movimientos oculares pueden aportar información a la clasificación. Por eso el trabajo incluye <a href="experimentos.html#controles">controles de movimientos oculares</a>.</p>
 </div>
-</section><section class="f-section" id="red"><h2><span class="n">6</span>La red: EEGNet</h2>
+</section><section class="f-section" id="etica"><h2><span class="n">6</span>Aspectos éticos y legales</h2>
+<ul class="points">
+  <li><strong>Datos públicos y anonimizados:</strong> los sujetos se identifican como S001, S002…</li>
+  <li><strong>Licencia Open Data Commons Attribution v1.0:</strong> uso permitido citando la fuente.</li>
+  <li><strong>Sin comité de ética:</strong> no se ha reclutado a ningún participante, así que no hace falta.</li>
+</ul>
+</section><section class="f-section" id="red"><h2><span class="n">7</span>La red: EEGNet</h2>
 <div class="kv">
   <div><b>Red</b>EEGNet-8,2 (Lawhern et al., 2018)</div>
   <div><b>Implementación</b>PyTorch</div>
   <div><b>Parámetros con 64 sensores</b>2.578</div>
 </div>
-</section><section class="f-section" id="bloques"><h2><span class="n">7</span>Bloques de la red</h2>
+</section><section class="f-section" id="bloques"><h2><span class="n">8</span>Bloques de la red</h2>
 <ol class="flow">
   <li><strong>Convolución temporal</strong> <span class="muted">8 filtros, con un núcleo de 80 muestras (0,5 s). Funciona como un ecualizador: realza unas frecuencias y atenúa otras.</span></li>
   <li><strong>Convolución espacial por profundidad</strong> <span class="muted">2 filtros espaciales por cada filtro temporal. Funciona como una mesa de mezclas: combina los sensores dando más peso a unos que a otros.</span></li>
   <li><strong>Convolución separable</strong></li>
   <li><strong>Capa final de 2 clases</strong> <span class="muted">Mano izquierda o mano derecha.</span></li>
 </ol>
-</section><section class="f-section" id="entrenamiento"><h2><span class="n">8</span>Entrenamiento</h2>
+</section><section class="f-section" id="entrenamiento"><h2><span class="n">9</span>Entrenamiento</h2>
 <div class="table-wrap"><table>
   <tbody>
     <tr><td>Optimizador</td><td>Adam</td></tr>

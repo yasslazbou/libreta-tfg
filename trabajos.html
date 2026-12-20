@@ -763,6 +763,7 @@
 
 
 
+
     /* COMENTAR-CSS */
     /* Comentarios por correo */
     .comment-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
@@ -864,7 +865,7 @@
 
           objetivo: "Su motivación es el hardware: un wearable necesita procesar la señal en el propio dispositivo, con muy poca memoria y energía. Por eso buscan reducir el tamaño de los datos y de la red.",
           objetivoExplica: [
-            { t: "Microcontrolador", d: "Un chip pequeño y barato que lleva dentro un procesador y algo de memoria. Es lo que haría los cálculos dentro del propio gorro, sin depender de un ordenador." },
+            { t: "Microcontrolador", d: "Un chip pequeño y barato que lleva dentro un procesador y algo de memoria. Es lo que haría los cálculos dentro del propio dispositivo, sin depender de un ordenador." },
             { t: "Edge computing (cálculo en el borde)", d: "Procesar los datos en el mismo dispositivo que los capta, en vez de enviarlos a un ordenador o a la nube." }
           ],
 
@@ -952,7 +953,7 @@
             ["Filtro", "No descrito", "FIR paso banda de 4 a 40 Hz"],
             ["Red", "EEGNet, 3.204 pesos", "EEGNet-8,2, 2.578 pesos"],
             ["Evaluación", "5 pliegues por personas, 100 épocas fijas", "4 pliegues por personas, con un grupo de validación aparte para parar a tiempo"],
-            ["Resultado con 64 sensores y 2 s", "81,11 %", "81,0 % ± 1,0 %"],
+            ["Resultado con 64 sensores y 2 s", "81,11 %", "80,8 % ± 0,7 %"],
             ["Cómo eligen los sensores", "Montajes fijos ya existentes (repartido, 10-20 y casco Bitbrain)", "Ranking basado en datos (criterio de Fisher en los ritmos mu y beta), calculado sin fuga de datos"],
             ["Sensores que faltan", "Simplemente se quitan", "Se comparan tres opciones: ponerlos a cero, reconstruirlos por interpolación o quitarlos"],
             ["Control de señales no motoras (ojos, vista)", "No", "Sí, con dos experimentos de control"]
@@ -965,7 +966,7 @@
           ],
 
           meAporta: [
-            "Valida mi código: mi 81,0 % con 64 sensores y 2 s coincide con su 81,11 %, a pesar de pequeñas diferencias de método.",
+            "Valida mi código: mi 80,8 % con 64 sensores y 2 s queda muy cerca de su 81,11 %, a pesar de pequeñas diferencias de método.",
             "Es mi referencia principal para comparar la curva de degradación (sus 38, 19 y 8 sensores frente a mis 32, 16 y 8).",
             "Apoya la motivación de la introducción: los wearables necesitan pocos sensores y bajo consumo.",
             "Justifica usar ventanas de 2 s: apenas se pierde acierto respecto a 3 s.",
@@ -981,7 +982,7 @@
           ],
 
           defensa: [
-            "Mi resultado de referencia, 81,0 % con 64 sensores y ventanas de 2 s, coincide con el 81,1 % que obtuvieron Wang y colaboradores con la misma red y el mismo conjunto de datos.",
+            "Mi resultado de referencia, 80,8 % con 64 sensores y ventanas de 2 s, queda muy cerca del 81,1 % que obtuvieron Wang y colaboradores con la misma red y el mismo conjunto de datos.",
             "Wang y colaboradores redujeron sensores con montajes fijos; yo los elijo con un ranking basado en datos y comparo distintas formas de tratar los que faltan.",
             "A diferencia de su protocolo, uso un grupo de validación independiente para la parada temprana, de forma que el examen final nunca influye en ninguna decisión."
           ],
@@ -1062,8 +1063,8 @@
             ejeX: "Tarea"
           },
           resultadosExplica: [
-            { t: "Modelo global", d: "Una sola red entrenada con muchas personas y evaluada con personas que no ha visto. Es como funcionaría un gorro recién comprado." },
-            { t: "Ajuste por persona", d: "El modelo global, afinado después con algunos datos de la persona que se evalúa. Es como calibrar el gorro para cada usuario." },
+            { t: "Modelo global", d: "Una sola red entrenada con muchas personas y evaluada con personas que no ha visto. Es como funcionaría un dispositivo recién comprado." },
+            { t: "Ajuste por persona", d: "El modelo global, afinado después con algunos datos de la persona que se evalúa. Es como calibrar el dispositivo para cada usuario." },
             { t: "Nivel de azar", d: "El acierto que se obtendría eligiendo al azar: 1 de cada 2 con 2 clases, 1 de cada 3 con 3, 1 de cada 4 con 4." }
           ],
 
@@ -1096,7 +1097,7 @@
             ["Ventana", "3 s", "2 s"],
             ["Red", "Red convolucional de 2 capas con 40 filtros cada una", "EEGNet-8,2 con unos 2.600 parámetros"],
             ["Evaluación", "5 pliegues, modelo global y ajuste por persona", "4 pliegues por personas con grupo de validación aparte"],
-            ["Resultado con personas nuevas, 2 clases", "80,38 %", "81,0 % ± 1,0 %"],
+            ["Resultado con personas nuevas, 2 clases", "80,38 %", "80,8 % ± 0,7 %"],
             ["Reducción de sensores", "No", "Sí (8, 16 y 32 sensores, elegidos con un ranking)"],
             ["Control de ojos y vista", "No", "Sí"]
           ],
@@ -1109,7 +1110,7 @@
             "Referencia histórica: uno de los primeros trabajos de deep learning evaluados con personas nuevas en este conjunto de datos.",
             "Justifica la elección de EEGNet, que lo supera en las mismas condiciones.",
             "Motivación clínica para la introducción: rehabilitación tras un ictus.",
-            "Línea futura: un gorro comercial podría combinar un modelo general con una calibración breve para cada usuario, que en su trabajo mejoró unos 6 puntos."
+            "Línea futura: un dispositivo comercial podría combinar un modelo general con una calibración breve para cada usuario, que en su trabajo mejoró unos 6 puntos."
           ],
 
           limitaciones: [
@@ -1242,7 +1243,7 @@
             ["Qué tipo de sensores elige", "Puede incluir sensores frontales y laterales", "Sensores motores y centro-parietales (C4, CP4 y CP6 en los 4 pliegues)"],
             ["Ventana", "3 s", "2 s"],
             ["Evaluación", "5 pliegues por personas × 5 repeticiones", "4 pliegues por personas con grupo de validación aparte"],
-            ["Resultado con 64 sensores, 2 clases", "82,79 %", "81,0 % ± 1,0 %"],
+            ["Resultado con 64 sensores, 2 clases", "82,79 %", "80,8 % ± 0,7 %"],
             ["Sensores que faltan", "Se quitan", "Se comparan ceros, interpolación y quitarlos"],
             ["Control de ojos y vista", "Lo mencionan como posible limitación", "Lo mido con experimentos de control"]
           ],

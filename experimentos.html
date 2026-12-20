@@ -782,6 +782,12 @@
     .ps .prob b { color: var(--bad); }
     .ps .sol b { color: var(--ok); }
     .ps p { margin: 0; }
+    .ps .sol.sust { background: var(--surface); border-style: dashed; }
+    .ps .sol.sust b { color: var(--text-muted); }
+    .ps .sol.nueva { grid-column: 1 / -1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .ps .sol.nueva b { color: var(--accent); }
+    .formula { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-weight: 600; white-space: nowrap; }
+    .badge.sust { color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); }
 
     /* Chips de sensores */
     .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
@@ -982,10 +988,11 @@
 <section class="f-section" id="vision"><h2><span class="n">1</span>Visión general</h2>
 <ol class="flow">
   <li><strong>Datos públicos</strong> <span class="muted">Grabaciones de EEG de PhysioNet, con 64 sensores, de personas que imaginaban mover una mano.</span></li>
+  <li><strong>Limpiar los artefactos oculares</strong> <span class="muted">Con ICA, en las 105 personas (<a href="#ica">detalle</a>).</span></li>
   <li><strong>Red EEGNet</strong> <span class="muted">Aprende a distinguir la mano izquierda de la derecha.</span></li>
   <li><strong>Ordenar los sensores</strong> <span class="muted">Según lo bien que distinguen izquierda y derecha (criterio de Fisher en las bandas mu y beta).</span></li>
-  <li><strong>Construir gorros reducidos</strong> <span class="muted">De 8, 16 y 32 sensores, siguiendo ese orden.</span></li>
-  <li><strong>Comparar cuatro formas de usarlos</strong> <span class="muted">Distintas maneras de trabajar con un gorro al que le faltan sensores: <a href="#condiciones">condiciones</a>.</span></li>
+  <li><strong>Construir topologías reducidas</strong> <span class="muted">De 8, 16 y 32 electrodos, siguiendo ese orden.</span></li>
+  <li><strong>Comparar cuatro formas de usarlos</strong> <span class="muted">Distintas maneras de trabajar con una topología a la que le faltan electrodos: <a href="#condiciones">condiciones</a>.</span></li>
 </ol>
 </section><section class="f-section" id="pliegues"><h2><span class="n">2</span>Validación cruzada de 4 pliegues por personas</h2>
 <p>Las 105 personas se reparten en 4 grupos de <strong>27, 26, 26 y 26 personas</strong> (semilla 0). Ninguna persona aparece a la vez en entrenamiento y en examen.</p>
@@ -998,10 +1005,10 @@
 </section><section class="f-section" id="condiciones"><h2><span class="n">3</span>Condiciones</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Condición</th><th>Qué es</th><th>Estado</th></tr></thead>
-  <tbody><tr><td><strong>(a)</strong></td><td>64 sensores. Referencia.</td><td><span class="badge ok">Hecho</span></td></tr><tr><td><strong>(b)</strong></td><td>Gorro reducido, rellenando con ceros los sensores que faltan. Se hará con el ranking simétrico sin ojos.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(c)</strong></td><td>Gorro reducido, reconstruyendo los que faltan por interpolación esférica. Se hará con el ranking simétrico sin ojos.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(d)</strong></td><td>Red entrenada solo con los sensores del gorro.</td><td><span class="badge ok">Hecho</span></td></tr><tr><td><strong>Variante</strong></td><td>Probar modelos de 64 sensores con sensores ausentes, sin reentrenar.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr></tbody>
+  <tbody><tr><td><strong>(a)</strong></td><td>64 electrodos. Referencia.</td><td><span class="badge ok">Hecho</span></td></tr><tr><td><strong>(b)</strong></td><td>Ceros con el modelo de 64, sin reentrenar: los electrodos que faltan se ponen a cero solo en el examen. Sirve de referencia para valorar la interpolación.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(c1)</strong></td><td>Interpolación esférica con el modelo de 64, sin reentrenar.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(c2)</strong></td><td>Interpolación esférica reentrenando con los canales interpolados.</td><td><span class="tag-pend">[PENDIENTE]</span></td></tr><tr><td><strong>(d)</strong></td><td>Red entrenada solo con los electrodos seleccionados.</td><td><span class="badge ok">Hecho</span> con el ranking anterior · <span class="tag-pend">[PENDIENTE]</span> con el ranking nuevo</td></tr></tbody>
 </table></div>
-<p class="t-note">En cada condición se entrena su propio modelo.</p>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Rellenar con ceros</dt><dd>La red sigue recibiendo 64 canales, pero los que no están en el gorro van vacíos.</dd></dl></div></details></section><section class="f-section" id="controles"><h2><span class="n">4</span>Controles de movimientos oculares</h2>
+<p class="t-note">(b) y (c1) usan la misma red de 64 electrodos, sin reentrenar; (c2) y (d) entrenan su propia red. Así se decidió en la <a href="decisiones.html#reunion">reunión con los directores</a>. La interpolación se plantea como una técnica cuya utilidad se estudia, sin dar por hecho que mejore.</p>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Rellenar con ceros</dt><dd>La red de 64 entradas sigue recibiendo 64 canales, pero en el examen los que no están en la topología van vacíos.</dd></dl></div></details></section><section class="f-section" id="controles"><h2><span class="n">4</span>Controles de movimientos oculares</h2>
 <p>En el conjunto de datos, el objetivo aparece a un lado de la pantalla y la persona puede mirar hacia él. Estos dos controles miden cuánto influye eso:</p>
 <div class="table-wrap"><table>
   <thead><tr><th>Control</th><th>Qué es</th><th>Estado</th></tr></thead>
@@ -1010,16 +1017,41 @@
     <tr><td><strong>C2</strong></td><td>Clasificar solo con los 8 sensores frontales (Fp1, Fpz, Fp2, AF7, AF3, AFz, AF4, AF8).</td><td><span class="badge ok">Hecho</span></td></tr>
   </tbody>
 </table></div>
-<div class="box aviso"><p style="margin:0"><strong>Propuesta · pendiente de confirmar con el director:</strong> mantener la ventana de 0 a 2 s, porque la ventana desplazada no elimina el efecto ocular y empeora el acierto. El efecto de los ojos se controla excluyendo sus sensores del ranking. Ver <a href="decisiones.html#decisiones">Decisiones</a>.</p></div>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Por qué solo los frontales</dt><dd>Están cerca de los ojos y lejos de la zona motora. Si con ellos solos se acierta, es que los ojos aportan información.</dd></dl></div></details></section><section class="f-section" id="estadistica"><h2><span class="n">5</span>Estadística</h2>
+<div class="box aviso"><p style="margin:0"><strong>Propuesta · pendiente de confirmar con el director:</strong> mantener la ventana de 0 a 2 s, porque la ventana desplazada no elimina el efecto ocular y empeora el acierto. El efecto de los ojos se trata con la limpieza por ICA. Ver <a href="decisiones.html#decisiones">Decisiones</a>.</p></div>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Por qué solo los frontales</dt><dd>Están cerca de los ojos y lejos de la zona motora. Si con ellos solos se acierta, es que los ojos aportan información.</dd></dl></div></details></section><section class="f-section" id="sin-ojos"><h2><span class="n">5</span>Experimento: 52 electrodos sin la zona de los ojos</h2>
+<div class="kv">
+  <div><b>Qué</b>Red entrenada con los 64 electrodos menos los 12 de la zona ocular (Fp1, Fpz, Fp2, AF7, AF3, AFz, AF4, AF8, F7, F8, F5, F6).</div>
+  <div><b>Para qué</b>Saber cuánto aportan los ojos cuando la red tiene toda la cabeza disponible.</div>
+  <div><b>Resultado</b>Ver <a href="resultados.html#ocular">Resultados</a>.</div>
+</div>
+</section><section class="f-section" id="ica"><h2><span class="n">6</span>Experimento: limpieza con ICA</h2>
+<p>Nueva receta <code>preparar_persona_ica</code>, idéntica a la original salvo un bloque de ICA entre la carga y el filtro de 4 a 40 Hz.</p>
+<ol class="flow">
+  <li><strong>Entrenar el ICA</strong> <span class="muted">FastICA, 20 componentes, semilla 0, sobre una copia filtrada de 1 a 40 Hz de la señal continua (las tres grabaciones unidas, unos 6 minutos por persona).</span></li>
+  <li><strong>Identificar las componentes oculares</strong> <span class="muted">Automáticamente, con <code>find_bads_eog</code>. Se usan Fp1 y Fp2 (parpadeos y movimiento vertical) y F7 y F8 (movimiento horizontal) como sustitutos de electrodos de ojos, porque el conjunto de datos no tiene EOG. Umbral por defecto de MNE (puntuación z = 3).</span></li>
+  <li><strong>Quitar como máximo 3 componentes</strong> <span class="muted">y reconstruir los 64 electrodos limpios.</span></li>
+  <li><strong>Después, igual que siempre</strong> <span class="muted">Filtro de 4 a 40 Hz y trozos de 0 a 2 s.</span></li>
+</ol>
+<div class="kv">
+  <div><b>Comprobación</b>Con el ICA apagado, la receta nueva da exactamente los mismos datos que la original (persona 1: misma forma, mismas etiquetas, mismos valores).</div>
+  <div><b>Componentes quitadas</b>0 en 2 personas, 1 en 34, <strong>2 en 66</strong> y 3 en 3. Es decir, se encontró al menos una componente ocular en 103 de las 105 personas. En una persona el ICA no terminó de converger (aviso, no error).</div>
+  <div><b>Archivos en Drive</b><code>datos_todas_ica.npz</code>, <code>resumen_ica.csv</code>, <code>mapas_ojos_ica.npy</code> y <code>resultados_ica_a64_frontal.csv</code>.</div>
+</div>
+<p class="muted">Por qué funciona y por qué estos parámetros: ver <a href="fundamentos.html#ica">ICA explicado</a>.</p>
+</section><section class="f-section" id="prueba-ica"><h2><span class="n">7</span>Prueba de fuego del ICA</h2>
+<div class="kv">
+  <div><b>Qué</b>Repetir con los datos limpios la referencia de 64 electrodos y la topología solo frontal (8 electrodos), en los mismos 4 pliegues.</div>
+  <div><b>Resultado</b>Ver <a href="resultados.html#ocular">Resultados</a>.</div>
+</div>
+</section><section class="f-section" id="estadistica"><h2><span class="n">8</span>Estadística</h2>
 <ul class="points">
   <li>Se calcula el <strong>acierto por persona</strong>.</li>
   <li>Las condiciones se comparan con el <strong>test de Wilcoxon pareado</strong> (105 personas), con <strong>corrección de Holm</strong>.</li>
 </ul>
-</section><section class="f-section" id="estado"><h2><span class="n">6</span>Estado</h2>
+</section><section class="f-section" id="estado"><h2><span class="n">9</span>Estado</h2>
 <div class="kv">
-  <div><b>Hecho</b>(a), (d) con ranking normal y con ranking simétrico sin ojos, C1, C2 y estadística por persona.</div>
-  <div><b>Pendiente</b> <span class="tag-pend">[PENDIENTE]</span><br>Reentrenar (a) guardando el acierto por persona; condiciones (b) y (c); curva con más tamaños de gorro (4, 6, 8, 10, 12, 16, 24 y 32).</div>
+  <div><b>Hecho</b>(a), (d) con el ranking anterior, C1, C2, estadística por persona, experimento con 52 electrodos y limpieza con ICA de las 105 personas, con su prueba de fuego.</div>
+  <div><b>Pendiente</b> <span class="tag-pend">[PENDIENTE]</span><br>Ranking antes y después del ICA; robustez del ICA; topologías reducidas con el ranking nuevo y condición (d); condiciones (b), (c1) y (c2); estadística y figuras.</div>
 </div>
 <p class="muted">Los resultados están en <a href="resultados.html">Resultados</a>.</p>
 </section>

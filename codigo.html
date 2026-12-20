@@ -782,6 +782,12 @@
     .ps .prob b { color: var(--bad); }
     .ps .sol b { color: var(--ok); }
     .ps p { margin: 0; }
+    .ps .sol.sust { background: var(--surface); border-style: dashed; }
+    .ps .sol.sust b { color: var(--text-muted); }
+    .ps .sol.nueva { grid-column: 1 / -1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .ps .sol.nueva b { color: var(--accent); }
+    .formula { font-family: "Source Serif 4", Georgia, serif; font-style: italic; font-weight: 600; white-space: nowrap; }
+    .badge.sust { color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); }
 
     /* Chips de sensores */
     .sensor-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
@@ -1523,9 +1529,9 @@ print(&#x27;Los 8 mejores del pliegue 1:&#x27;, [nombres[s] for s in rankings[0]
   </div>
 </div>
 <div class="cell" id="celda-13">
-  <div class="cell-head"><span class="cell-n">Celda 13</span><h3>Pliegue 1: gorros de 8, 16 y 32 y control C2</h3></div>
+  <div class="cell-head"><span class="cell-n">Celda 13</span><h3>Pliegue 1: topologías reducidas de 8, 16 y 32 y control C2</h3></div>
   <dl class="cell-meta">
-    <div><dt>Qué hace</dt><dd>Entrena una red para cada gorro (los 8, 16 y 32 mejores del ranking) y otra solo con los 8 sensores frontales (control C2). Guarda el acierto de cada persona.</dd></div>
+    <div><dt>Qué hace</dt><dd>Entrena una red para cada topología reducida (los 8, 16 y 32 mejores del ranking) y otra solo con los 8 sensores frontales (control C2). Guarda el acierto de cada persona.</dd></div>
     <div><dt>Entra</dt><dd>Funciones de la celda 12.</dd></div>
     <div><dt>Sale</dt><dd><code>resultados_pliegue1_d_y_control.csv</code> en Drive.</dd></div>
   </dl>
@@ -1703,7 +1709,7 @@ print(res.round(1))</code></pre>
 <div class="cell" id="celda-18">
   <div class="cell-head"><span class="cell-n">Celda 18</span><h3>Ranking simétrico sin ojos</h3></div>
   <dl class="cell-meta">
-    <div><dt>Qué hace</dt><dd>Vuelve a la ventana de 0 a 2 s. Define <code>espejo</code> y <code>ranking_simetrico</code>: elige los sensores por parejas simétricas, ordenadas por la posición media de los dos en el ranking, sin los 12 sensores cercanos a los ojos. Entrena los gorros de 8, 16 y 32 en los 4 pliegues.</dd></div>
+    <div><dt>Qué hace</dt><dd>Vuelve a la ventana de 0 a 2 s. Define <code>espejo</code> y <code>ranking_simetrico</code>: elige los sensores por parejas simétricas, ordenadas por la posición media de los dos en el ranking, sin los 12 sensores cercanos a los ojos. Entrena las topologías reducidas de 8, 16 y 32 en los 4 pliegues.</dd></div>
     <div><dt>Entra</dt><dd><code>datos</code> de la celda 12, <code>rankings</code> y <code>nombres</code>.</dd></div>
     <div><dt>Sale</dt><dd><code>resultados_d_simetrico_sin_ojos.csv</code> y su resumen.</dd></div>
   </dl>
