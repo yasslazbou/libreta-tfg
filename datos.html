@@ -1011,6 +1011,7 @@
   <li><strong>Cortar cada intento de 0 a 2 s</strong> <span class="muted">320 muestras por sensor.</span></li>
   <li><strong>Pasar a microvoltios.</strong></li>
 </ol>
+<div class="box aviso"><p style="margin:0"><strong>Nota:</strong> la condición (a) original, el ranking, (d), C1, C2, los rankings simétricos y el experimento de 52 electrodos se hicieron <strong>sin ICA</strong>. A partir de la limpieza con ICA, todo usa datos limpios. Los resultados sin ICA se conservan como análisis de la influencia ocular.</p></div>
 </section><section class="f-section" id="limitacion"><h2><span class="n">5</span>Limitación</h2>
 <div class="box aviso">
   <p>Como el objetivo aparece en un lateral de la pantalla, los movimientos oculares pueden aportar información a la clasificación. Por eso el trabajo incluye <a href="experimentos.html#controles">controles de movimientos oculares</a>.</p>
@@ -1018,18 +1019,31 @@
 </section><section class="f-section" id="etica"><h2><span class="n">6</span>Aspectos éticos y legales</h2>
 <ul class="points">
   <li><strong>Datos públicos y anonimizados:</strong> los sujetos se identifican como S001, S002…</li>
-  <li><strong>Licencia Open Data Commons Attribution v1.0:</strong> uso permitido citando la fuente.</li>
+  <li><strong>Licencia Open Data Commons Attribution v1.0:</strong> uso permitido citando la fuente. PhysioNet pide citar el conjunto de datos (Schalk et al., 2004) y también la cita estándar de PhysioNet (Goldberger et al., 2000). Ver <a href="bibliografia.html#datos">Bibliografía</a>.</li>
+  <li><strong>Protección de datos:</strong> al estar anonimizados, no son datos personales según el RGPD (considerando 26), así que no hace falta un consentimiento nuevo.</li>
   <li><strong>Sin comité de ética:</strong> no se ha reclutado a ningún participante, así que no hace falta.</li>
 </ul>
+<h3>Normativa de un futuro dispositivo</h3>
+<p>Breve referencia, sin entrar en detalle, a la normativa que tendría que cumplir un EEG wearable si llegara a fabricarse:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Aspecto</th><th>Norma</th></tr></thead>
+  <tbody>
+    <tr><td>Seguridad eléctrica de equipos electromédicos</td><td>IEC 60601-1</td></tr>
+    <tr><td>Compatibilidad electromagnética</td><td>IEC 60601-1-2</td></tr>
+    <tr><td>Norma particular de los electroencefalógrafos</td><td>IEC 80601-2-26</td></tr>
+    <tr><td>Comunicaciones inalámbricas</td><td>Directiva 2014/53/UE (equipos radioeléctricos, RED)</td></tr>
+    <tr><td>Si fuera un producto sanitario</td><td>Reglamento (UE) 2017/745</td></tr>
+  </tbody>
+</table></div>
 </section><section class="f-section" id="red"><h2><span class="n">7</span>La red: EEGNet</h2>
 <div class="kv">
   <div><b>Red</b>EEGNet-8,2 (Lawhern et al., 2018)</div>
   <div><b>Implementación</b>PyTorch</div>
-  <div><b>Parámetros con 64 sensores</b>2.578</div>
+  <div><b>Parámetros con 64 sensores</b>2.578 <span class="muted">(640 + 16 + 1.024 + 32 + 256 + 256 + 32 + 322)</span></div>
 </div>
 </section><section class="f-section" id="bloques"><h2><span class="n">8</span>Bloques de la red</h2>
 <ol class="flow">
-  <li><strong>Convolución temporal</strong> <span class="muted">8 filtros, con un núcleo de 80 muestras (0,5 s). Funciona como un ecualizador: realza unas frecuencias y atenúa otras.</span></li>
+  <li><strong>Convolución temporal</strong> <span class="muted">8 filtros, con un núcleo de 80 muestras (0,5 s a 160 Hz, igual que los 64 de Lawhern et al. (2018) a 128 Hz). Funciona como un ecualizador: realza unas frecuencias y atenúa otras.</span></li>
   <li><strong>Convolución espacial por profundidad</strong> <span class="muted">2 filtros espaciales por cada filtro temporal. Funciona como una mesa de mezclas: combina los sensores dando más peso a unos que a otros.</span></li>
   <li><strong>Convolución separable</strong></li>
   <li><strong>Capa final de 2 clases</strong> <span class="muted">Mano izquierda o mano derecha.</span></li>
@@ -1041,7 +1055,7 @@
     <tr><td>Tasa de aprendizaje</td><td>0,001</td></tr>
     <tr><td>Tamaño de lote</td><td>32</td></tr>
     <tr><td>Épocas</td><td>Máximo 100</td></tr>
-    <tr><td>Dropout</td><td>0,25</td></tr>
+    <tr><td>Dropout</td><td>0,25 <span class="muted">(el valor que recomiendan Lawhern et al. (2018) para la clasificación entre personas; 0,5 cuando es dentro de cada persona)</span></td></tr>
     <tr><td>Parada temprana</td><td>Con un grupo de validación de 16 personas; se guarda la mejor época.</td></tr>
   </tbody>
 </table></div>

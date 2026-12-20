@@ -1002,6 +1002,7 @@
   <li><strong>16 personas de validación</strong> <span class="muted">Para la parada temprana.</span></li>
   <li><strong>El resto, para entrenar</strong> <span class="muted">y para calcular el ranking de sensores.</span></li>
 </ol>
+<p class="muted">El ICA se calcula por persona y no usa las etiquetas (izquierda o derecha), así que aplicarlo antes de repartir a las personas no provoca fuga de datos.</p>
 </section><section class="f-section" id="condiciones"><h2><span class="n">3</span>Condiciones</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Condición</th><th>Qué es</th><th>Estado</th></tr></thead>
@@ -1043,14 +1044,24 @@
   <div><b>Qué</b>Repetir con los datos limpios la referencia de 64 electrodos y la topología solo frontal (8 electrodos), en los mismos 4 pliegues.</div>
   <div><b>Resultado</b>Ver <a href="resultados.html#ocular">Resultados</a>.</div>
 </div>
-</section><section class="f-section" id="estadistica"><h2><span class="n">8</span>Estadística</h2>
+</section><section class="f-section" id="bci"><h2><span class="n">8</span>Comprobación en BCI Competition IV 2a</h2>
+<p>Comprobación complementaria en otro conjunto de datos, en el que la flecha aparece en el centro de la pantalla y hay electrodos EOG reales. Pregunta: ¿los electrodos de los ojos aciertan izquierda o derecha cuando la persona no tiene que mirar a un lado?</p>
+<div class="kv">
+  <div><b>Datos</b>9 personas, 22 electrodos EEG y 3 EOG, a 250 Hz remuestreados a 160 Hz. Mano izquierda frente a derecha, con la flecha en el centro. Cargados con MOABB (<code>BNCI2014_001</code>).</div>
+  <div><b>Ventana</b>2 s desde la aparición de la flecha (t = 2 s del intento).</div>
+  <div><b>Reparto</b>Dentro de cada persona. Sesión 1 para entrenar (80 %) y validar (20 %, semilla 0); sesión 2 como examen. Sin fuga de datos, porque son días distintos.</div>
+  <div><b>Modelos</b>EEGNet con los 22 EEG y EEGNet con solo los 3 EOG. Además, EOG y EEG en 4 ventanas de 0,5 s.</div>
+  <div><b>Resultado</b>Ver <a href="resultados.html#bci">Resultados</a>.</div>
+</div>
+<div class="box aviso"><p style="margin:0"><strong>Limitación:</strong> solo 9 personas, sin ICA y con un reparto distinto del de PhysioNet. Es una comprobación complementaria, no la comparación principal.</p></div>
+</section><section class="f-section" id="estadistica"><h2><span class="n">9</span>Estadística</h2>
 <ul class="points">
   <li>Se calcula el <strong>acierto por persona</strong>.</li>
   <li>Las condiciones se comparan con el <strong>test de Wilcoxon pareado</strong> (105 personas), con <strong>corrección de Holm</strong>.</li>
 </ul>
-</section><section class="f-section" id="estado"><h2><span class="n">9</span>Estado</h2>
+</section><section class="f-section" id="estado"><h2><span class="n">10</span>Estado</h2>
 <div class="kv">
-  <div><b>Hecho</b>(a), (d) con el ranking anterior, C1, C2, estadística por persona, experimento con 52 electrodos y limpieza con ICA de las 105 personas, con su prueba de fuego.</div>
+  <div><b>Hecho</b>(a), (d) con el ranking anterior, C1, C2, estadística por persona, experimento con 52 electrodos, limpieza con ICA de las 105 personas, con su prueba de fuego, y comprobación en BCI Competition IV 2a.</div>
   <div><b>Pendiente</b> <span class="tag-pend">[PENDIENTE]</span><br>Ranking antes y después del ICA; robustez del ICA; topologías reducidas con el ranking nuevo y condición (d); condiciones (b), (c1) y (c2); estadística y figuras.</div>
 </div>
 <p class="muted">Los resultados están en <a href="resultados.html">Resultados</a>.</p>

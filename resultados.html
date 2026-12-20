@@ -992,6 +992,8 @@
   <main class="wrap narrow page">
 <section class="f-section" id="tabla1"><h2><span class="n">1</span>Acierto medio</h2>
 <p>Acierto medio (%) en los 4 pliegues: media ± desviación entre pliegues.</p>
+<p class="t-note"><strong>Convención:</strong> las tablas de acierto dan la media ± desviación de los 4 pliegues; la estadística (Wilcoxon) usa el acierto de las 105 personas.</p>
+<div class="pendiente"><strong>[PENDIENTE]</strong> Revisar las cifras de esta tabla y de la de comparaciones con la tabla definitiva que se genera desde los CSV de Drive.</div>
 <div class="table-wrap"><table>
   <thead><tr><th>Configuración</th><th class="num">Sensores</th><th class="num hl">Acierto (%)</th></tr></thead>
   <tbody><tr><td>(a) Referencia</td><td class="num">64</td><td class="num hl">80,8 ± 0,7</td></tr><tr><td>(d) Ranking normal</td><td class="num">32</td><td class="num hl">80,8 ± 1,5</td></tr><tr><td>(d) Ranking normal</td><td class="num">16</td><td class="num hl">70,4 ± 2,9</td></tr><tr><td>(d) Ranking normal</td><td class="num">8</td><td class="num hl">59,8 ± 3,1</td></tr><tr><td>(d) Ranking simétrico sin ojos</td><td class="num">32</td><td class="num hl">74,5 ± 3,8</td></tr><tr><td>(d) Ranking simétrico sin ojos</td><td class="num">16</td><td class="num hl">69,3 ± 1,4</td></tr><tr><td>(d) Ranking simétrico sin ojos</td><td class="num">8</td><td class="num hl">69,5 ± 3,3</td></tr><tr><td>C2 · solo frontales</td><td class="num">8</td><td class="num hl">74,9 ± 1,1</td></tr><tr><td>C1 · ventana 0,5-2,5 s</td><td class="num">64</td><td class="num hl">74,3 ± 2,0</td></tr><tr><td>C1 · ventana 0,5-2,5 s</td><td class="num">8 frontales</td><td class="num hl">67,2 ± 1,3</td></tr></tbody>
@@ -1030,29 +1032,54 @@
   </li>
   <li><strong>Apoyo a la hipótesis B:</strong> con la ventana tardía (0,5-2,5 s), que deja fuera el primer medio segundo, la frente bajó a 67,2 %.</li>
 </ul>
-</section><section class="f-section" id="tabla2"><h2><span class="n">3</span>Comparaciones persona a persona</h2>
-<p>Test de Wilcoxon pareado con las 105 personas.</p>
+</section><section class="f-section" id="bci"><h2><span class="n">3</span>Comprobación en BCI Competition IV 2a</h2>
+<p>Acierto (%) en la sesión 2 de cada persona, con la red entrenada en su sesión 1. Cómo se hizo: ver <a href="experimentos.html#bci">Experimentos</a>.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Persona</th><th class="num hl">22 EEG</th><th class="num">3 EOG</th></tr></thead>
+  <tbody><tr><td>1</td><td class="num hl">69,4</td><td class="num">66,0</td></tr><tr><td>2</td><td class="num hl">59,0</td><td class="num">61,8</td></tr><tr><td>3</td><td class="num hl">84,0</td><td class="num">52,1</td></tr><tr><td>4</td><td class="num hl">68,1</td><td class="num">58,3</td></tr><tr><td>5</td><td class="num hl">72,9</td><td class="num">81,9</td></tr><tr><td>6</td><td class="num hl">65,3</td><td class="num">57,6</td></tr><tr><td>7</td><td class="num hl">76,4</td><td class="num">88,2</td></tr><tr><td>8</td><td class="num hl">91,7</td><td class="num">59,0</td></tr><tr><td>9</td><td class="num hl">91,0</td><td class="num">74,3</td></tr>
+    <tr><td><strong>Media</strong></td><td class="num hl"><strong>75,3</strong></td><td class="num"><strong>66,6</strong></td></tr>
+  </tbody>
+</table></div>
+<h3>Por ventanas de 0,5 s</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Ventana</th><th class="num">0-0,5 s</th><th class="num">0,5-1 s</th><th class="num">1-1,5 s</th><th class="num">1,5-2 s</th></tr></thead>
+  <tbody>
+    <tr><td>3 EOG</td><td class="num">68,4</td><td class="num">57,3</td><td class="num">55,3</td><td class="num">50,8</td></tr>
+    <tr><td>22 EEG</td><td class="num">67,9</td><td class="num">66,4</td><td class="num">61,8</td><td class="num">59,0</td></tr>
+  </tbody>
+</table></div>
+<h3>Lectura</h3>
+<ul class="points">
+  <li>Con 144 intentos de examen por persona, el azar llega hasta un 58 % aproximadamente, así que el EOG supera ese umbral en unas 6 de las 9 personas.</li>
+  <li>La pista ocular está en el <strong>primer medio segundo</strong> (una sacada rápida hacia la punta de la flecha) y luego desaparece, mientras que el EEG se mantiene más.</li>
+  <li>Esto indica que la influencia ocular es general en la imaginación motora con orden visual, no algo exclusivo de PhysioNet, y apoya el control de la ventana tardía.</li>
+</ul>
+<div class="box aviso"><p style="margin:0"><strong>Cautela:</strong> el EEG del primer medio segundo también puede estar contaminado por los ojos o por la respuesta visual a la flecha, y 0,5 s es poco tiempo para el ritmo mu.</p></div>
+</section><section class="f-section" id="tabla2"><h2><span class="n">4</span>Comparaciones persona a persona</h2>
+<p>Test de Wilcoxon pareado con las 105 personas (estadística por persona, no por pliegue).</p>
 <div class="table-wrap"><table>
   <thead><tr><th>Comparación</th><th class="num hl">Diferencia media (puntos)</th><th class="c">Personas mejor / peor / empate</th><th class="num">p</th></tr></thead>
   <tbody><tr><td>Simétrico 8 vs normal 8</td><td class="num hl">+9,7</td><td class="c">82 / 18 / 5</td><td class="num">1,3·10<sup>−10</sup></td></tr><tr><td>Simétrico 32 vs normal 32</td><td class="num hl">−6,4</td><td class="c">20 / 71 / 14</td><td class="num">2,4·10<sup>−9</sup></td></tr><tr><td>Frontales vs simétrico 8</td><td class="num hl">+5,4</td><td class="c">59 / 38 / 8</td><td class="num">0,00024</td></tr><tr><td>Simétrico 16 vs simétrico 8</td><td class="num hl">−0,2</td><td class="c">49 / 41 / 15</td><td class="num">0,9</td></tr></tbody>
 </table></div>
-<div class="box defense"><p style="margin:0">Las tres primeras diferencias siguen siendo significativas al aplicar la <strong>corrección de Holm</strong> por las 4 comparaciones; la cuarta no lo es. <span class="muted">Cálculo hecho aparte: el cuaderno todavía no incluye esta corrección.</span></p></div>
-<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Diferencia media</dt><dd>Cuántos puntos de acierto gana (+) o pierde (−) la primera configuración frente a la segunda, de media por persona.</dd><dt>Mejor / peor / empate</dt><dd>En cuántas personas la primera configuración acierta más, menos o igual que la segunda.</dd></dl></div></details></section><section class="f-section" id="lectura"><h2><span class="n">4</span>Lectura de los resultados</h2>
-<ol class="flow"><li><strong>Los ojos aportan mucha información.</strong> <span class="muted">Solo con los sensores de la frente se llega al 74,9 %.</span></li><li><strong>La ventana desplazada no elimina el efecto.</strong> <span class="muted">La frente sigue en el 67,2 % y los 64 sensores empeoran. Por eso se propone mantener la ventana de 0 a 2 s; el efecto de los ojos se trata con la limpieza por ICA (ver <a href="#ocular">efecto de quitar la información ocular</a>).</span></li><li><strong>Elegir por parejas simétricas mejora claramente la topología reducida de 8.</strong> <span class="muted">+9,7 puntos, con mejora en 82 de las 105 personas.</span></li><li><strong>Parte del acierto de la topología de 32 venía de los ojos.</strong> <span class="muted">Al quitar los sensores cercanos a los ojos, baja 6,4 puntos.</span></li><li><strong>Con sensores motores y sin ojos, 8 y 16 sensores rinden igual.</strong> <span class="muted">Ambos rondan el 69,5 %, y 32 sensores llegan al 74,5 %.</span></li><li><strong>El efecto ocular varía mucho entre personas.</strong> <span class="muted">La frente gana a la topología simétrica de 8 en 59 personas, pero pierde en 38.</span></li></ol>
-</section><section class="f-section" id="pendiente"><h2><span class="n">5</span>Pendiente</h2>
+<div class="box defense"><p style="margin:0">Las tres primeras diferencias siguen siendo significativas al aplicar la <strong>corrección de Holm</strong> por las 4 comparaciones; la cuarta no lo es. <span class="muted">En el cuaderno, la celda 23 aplica Holm a las comparaciones contra 64 electrodos, pero la celda 21 (la de esta tabla) no: aquí se calculó aparte.</span></p></div>
+<details class="explain"><summary>¿Qué significa esto?</summary><div class="explain-body"><dl><dt>Diferencia media</dt><dd>Cuántos puntos de acierto gana (+) o pierde (−) la primera configuración frente a la segunda, de media por persona.</dd><dt>Mejor / peor / empate</dt><dd>En cuántas personas la primera configuración acierta más, menos o igual que la segunda.</dd></dl></div></details></section><section class="f-section" id="lectura"><h2><span class="n">5</span>Lectura de los resultados</h2>
+<ol class="flow"><li><strong>La información ocular basta por sí sola para acertar mucho, pero aporta poco a los 64 electrodos.</strong> <span class="muted">Solo con la frente se llega al 74,9 %, pero con los 64 electrodos su aporte neto es de unos 2-3 puntos (ver <a href="#ocular">efecto de quitar la información ocular</a>): la red tiene información motora de sobra y la ocular es en gran parte redundante.</span></li><li><strong>La ventana desplazada no elimina el efecto.</strong> <span class="muted">La frente sigue en el 67,2 % y los 64 sensores empeoran. Por eso se propone mantener la ventana de 0 a 2 s; el efecto de los ojos se trata con la limpieza por ICA (ver <a href="#ocular">efecto de quitar la información ocular</a>).</span></li><li><strong>Elegir por parejas simétricas mejora claramente la topología reducida de 8.</strong> <span class="muted">+9,7 puntos, con mejora en 82 de las 105 personas.</span></li><li><strong>Parte del acierto de la topología de 32 venía de los ojos.</strong> <span class="muted">Al quitar los sensores cercanos a los ojos, baja 6,4 puntos.</span></li><li><strong>Con sensores motores y sin ojos, 8 y 16 sensores rinden igual.</strong> <span class="muted">Ambos rondan el 69,5 %, y 32 sensores llegan al 74,5 %.</span></li><li><strong>El efecto ocular varía mucho entre personas.</strong> <span class="muted">La frente gana a la topología simétrica de 8 en 59 personas, pero pierde en 38.</span></li></ol>
+</section><section class="f-section" id="pendiente"><h2><span class="n">6</span>Pendiente</h2>
 <div class="pendiente"><strong>[PENDIENTE]</strong> Ranking de Fisher antes y después del ICA, para estudiar el sesgo hacia el hemisferio derecho y los electrodos que solo aportaban información ocular.</div>
 <div class="pendiente"><strong>[PENDIENTE]</strong> Comprobación de robustez del ICA (20, 30 y todas las componentes).</div>
 <div class="pendiente"><strong>[PENDIENTE]</strong> Topologías reducidas con el ranking nuevo y condición (d).</div>
 <div class="pendiente"><strong>[PENDIENTE]</strong> Condición (b), ceros, y (c1), interpolación sin reentrenar, con el modelo de 64.</div>
 <div class="pendiente"><strong>[PENDIENTE]</strong> Condición (c2): interpolación reentrenando.</div>
 <div class="pendiente"><strong>[PENDIENTE]</strong> Estadística (Wilcoxon y Holm) y figuras.</div>
-<div class="pendiente"><strong>[PENDIENTE]</strong> Opcional: comprobación complementaria en BCI Competition IV 2a (flecha en el centro de la pantalla y 3 electrodos EOG). Pregunta: ¿los electrodos de los ojos aciertan izquierda o derecha cuando la persona no tiene que mirar a un lado?</div>
-</section><section class="f-section" id="futuro"><h2><span class="n">6</span>Líneas futuras</h2>
+</section><section class="f-section" id="futuro"><h2><span class="n">7</span>Líneas futuras</h2>
 <ul class="points">
   <li><strong>Un protocolo sin sesgo ocular.</strong> En este conjunto de datos el objetivo aparece en un lateral de la pantalla, lo que favorece los movimientos oculares. Propuesta: repetir el estudio con órdenes por voz y ojos cerrados.</li>
   <li><strong>Selección de sensores aprendida por la propia red.</strong></li>
   <li>Entrenamiento con <strong>eliminación aleatoria de sensores</strong> (<em>channel dropout</em>), para tener un solo modelo de 64 entradas que funcione con cualquier topología y tolere fallos de sensores.</li>
   <li><strong>Selección por eliminación hacia atrás:</strong> quitar los sensores de uno en uno midiendo el efecto. Más fiable que un ranking, pero mucho más costosa.</li>
+  <li><strong>Registrar con eye-tracker</strong> para separar sin ambigüedad el artefacto ocular de la actividad cerebral de mirar (<a href="bibliografia.html#ica">Plöchl et al., 2012</a>).</li>
+  <li><strong>Comparar con topologías estándar repartidas</strong> (10-20, cascos comerciales), a la vista de <a href="trabajos.html#wang-2020">Wang et al. (2020)</a>.</li>
+  <li><strong>Núcleo motor + anillo:</strong> estrategia de selección que queda como línea futura, por tiempo.</li>
 </ul>
 </section>
 

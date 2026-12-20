@@ -980,7 +980,7 @@
     <div class="wrap narrow">
       <p class="eyebrow">Base teórica</p>
       <h1>Fundamentos</h1>
-      <p class="lead">Por qué hace falta este trabajo y las ideas de neurociencia y de señal en las que se apoya.</p>
+      <p class="lead">Por qué hace falta este trabajo y las ideas de neurociencia, de señal y de estadística en las que se apoya.</p>
     </div>
   </div>
 
@@ -1042,6 +1042,7 @@
     <li><strong>Actividad cerebral de mirar y atender</strong> hacia un lado. <strong>El ICA no la quita</strong>, porque es cerebro.</li>
   </ol>
 </div>
+<p><strong>Un caso difícil: el potencial en espiga de la sacada</strong> (<em>saccadic spike potential</em>). Es un pico muy breve al empezar cada movimiento del ojo, que generan los propios músculos del ojo, y el ICA estándar lo quita mal (<a href="bibliografia.html#ica">Plöchl et al., 2012</a>; <a href="bibliografia.html#ica">Dimigen, 2020</a>). Es un argumento a favor de la hipótesis A (restos oculares) de <a href="resultados.html#ocular">Resultados</a>.</p>
 <h3>Justificación de los parámetros del ICA</h3>
 <ul class="points">
   <li><strong>20 componentes.</strong> Regla práctica de unas 20 × n² muestras para un ICA fiable (<a href="bibliografia.html#ica">Onton et al., 2006</a>); «unas pocas veces n²» según <a href="bibliografia.html#ica">Delorme y Makeig (2004)</a>. Con unas 60.000 muestras por persona, 20 componentes tienen margen de sobra; 64 irían justas. La regla no es fija (Makeig).</li>
@@ -1051,6 +1052,29 @@
   <li><strong>Máximo 3 componentes.</strong> Decisión propia: las fuentes oculares típicas son 2 (vertical y horizontal). Solo 3 de 105 personas llegaron al tope.</li>
 </ul>
 <p class="muted">Cómo se aplica en este trabajo: ver <a href="experimentos.html#ica">Experimentos</a>.</p>
+</section><section class="f-section" id="interpolacion"><h2><span class="n">8</span>Interpolación con splines esféricos</h2>
+<div class="kv">
+  <div><b>Idea</b>Estimar la señal de un electrodo que falta a partir de los que sí están, ajustando una superficie suave sobre la esfera de la cabeza (<a href="bibliografia.html#fundamentos">Perrin et al., 1989</a>). MNE la usa en <code>interpolate_bads</code>.</div>
+  <div><b>Ejemplo</b>Un mapa del tiempo. Si sabes la temperatura de Murcia y la de Cartagena, puedes estimar bien la de un pueblo que está en medio, pero no la de Madrid.</div>
+  <div><b>Límite</b>Interpolar (entre electrodos) funciona; extrapolar (lejos de todos) no. Con topologías de 8 electrodos centrales, la frente y la nuca se extrapolan.</div>
+</div>
+<p class="muted">En este trabajo es la condición (c): ver <a href="experimentos.html#condiciones">Experimentos</a>. Su utilidad se estudia, sin dar por hecho que mejore.</p>
+</section><section class="f-section" id="fisher"><h2><span class="n">9</span>Criterio de Fisher</h2>
+<p>Mide lo bien que una característica separa dos clases: compara la distancia entre las medias de las clases con lo dispersos que están los datos dentro de cada una.</p>
+<p style="text-align:center"><span class="formula">F = (μ<sub>izq</sub> − μ<sub>der</sub>)² / (σ²<sub>izq</sub> + σ²<sub>der</sub>)</span></p>
+<ul class="points">
+  <li><strong>Numerador:</strong> cuánto se diferencia, de media, la potencia al imaginar la mano izquierda y la derecha.</li>
+  <li><strong>Denominador:</strong> cuánto varía la potencia entre intentos de la misma mano.</li>
+  <li><strong>Cuanto más alto,</strong> mejor separa ese sensor las dos manos.</li>
+</ul>
+<p class="muted">En este trabajo se calcula por persona, se promedia entre personas y se suman las bandas mu y beta: ver <a href="sensores.html#fisher">Sensores</a>.</p>
+</section><section class="f-section" id="estadistica"><h2><span class="n">10</span>Test de Wilcoxon y corrección de Holm</h2>
+<div class="kv">
+  <div><b>Test de Wilcoxon pareado</b>Compara dos configuraciones usando a las mismas personas. Para cada persona calcula la diferencia de acierto entre las dos, ordena esas diferencias por tamaño y comprueba si las positivas y las negativas están equilibradas, como pasaría si no hubiera diferencia real. No exige que los datos sigan una campana de Gauss.</div>
+  <div><b>p-valor</b>La probabilidad de ver una diferencia así si en realidad no hubiera ninguna. Cuanto más pequeño, más fiable es la diferencia. Se suele exigir p &lt; 0,05.</div>
+  <div><b>Corrección de Holm</b>Cuantas más comparaciones se hacen, más fácil es encontrar alguna diferencia por casualidad. Holm lo compensa: ordena los p-valores de menor a mayor y compara el primero con 0,05/m, el segundo con 0,05/(m−1), y así sucesivamente (m = número de comparaciones). Se para en el primero que no pasa.</div>
+</div>
+<p class="muted">Resultados de estas pruebas: ver <a href="resultados.html#tabla2">Resultados</a>.</p>
 </section>
 
 <div class="comment-page"><div class="comment-row"><a class="btn-comment" href="mailto:yassmine.lazaar@edu.upct.es?subject=%5BTFG%5D%20Fundamentos&amp;body=https%3A%2F%2Fyasslazbou.github.io%2Flibreta-tfg%2Ffundamentos.html%0D%0A%0D%0A%0D%0A">💬 Comentar esta página</a><span class="comment-alt">Si no se abre el correo, escríbeme a <a href="mailto:yassmine.lazaar@edu.upct.es">yassmine.lazaar@edu.upct.es</a></span></div></div>

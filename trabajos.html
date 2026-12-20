@@ -764,6 +764,7 @@
 
 
 
+
     /* COMENTAR-CSS */
     /* Comentarios por correo */
     .comment-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
@@ -970,7 +971,8 @@
             "Es mi referencia principal para comparar la curva de degradación (sus 38, 19 y 8 sensores frente a mis 32, 16 y 8).",
             "Apoya la motivación de la introducción: los wearables necesitan pocos sensores y bajo consumo.",
             "Justifica usar ventanas de 2 s: apenas se pierde acierto respecto a 3 s.",
-            "Me permite definir con claridad mi aportación: ranking propio, comparación de formas de tratar los sensores que faltan y control de ojos y vista."
+            "Me permite definir con claridad mi aportación: ranking propio, comparación de formas de tratar los sensores que faltan y control de ojos y vista.",
+            "Dato clave para la discusión y para recomendar una topología (objetivo 7): con 8 electrodos de un casco comercial (Bitbrain) consiguen un 78,1 %, y con 19 (sistema 10-20), un 82,0 %. Mi condición (d) con los 8 mejores del ranking sensor a sensor queda muy por debajo. Explicación probable: sus 8 están repartidos por la cabeza, y los míos, todos juntos y en el mismo lado, así que son redundantes por la conducción de volumen. Hay que comparar con prudencia: su ventana es de 3 s y su red es algo distinta."
           ],
 
           limitaciones: [
@@ -1293,10 +1295,87 @@
         autores: "Tveitstøl et al.",
         anio: 2024,
         tipo: "Artículo",
-        frase: "Comparan rellenar con ceros o interpolar cuando faltan sensores en redes profundas.",
-        etiquetas: ["interpolación", "sensores que faltan"],
-        estado: "proximamente",
-        controlOjos: ""
+        frase: "Entrenan una red con 129 sensores y la prueban con menos, comparando rellenar con ceros, interpolar con splines esféricos y su propio método.",
+        etiquetas: ["interpolación", "sensores que faltan", "rellenar con ceros", "redes profundas"],
+        estado: "completa",
+        controlOjos: "No se menciona",
+        ficha: {
+          tituloOriginal: "Introducing Region Based Pooling for handling a varied number of EEG channels for deep learning models",
+          autoresCompletos: "Thomas Tveitstøl, Mats Tveter, Ana S. Pérez T., Christoffer Hatlestad-Hall, Anis Yazidi, Hugo L. Hammer, Ira R. J. Hebold Haraldsen",
+          publicado: "Frontiers in Neuroinformatics, vol. 17, 1272791, 2024",
+          enlace: "https://doi.org/10.3389/fninf.2023.1272791",
+          relevancia: "Alta: compara rellenar con ceros e interpolar, como mis condiciones (b) y (c1)",
+          enUnaFrase: "Entrenan una red con 129 sensores y la examinan con versiones de 65 y 32 sensores, comparando tres formas de tratar los que faltan: rellenar con ceros, interpolar con splines esféricos y su método propio, Region Based Pooling (RBP).",
+
+          objetivo: "Las redes profundas para EEG exigen siempre el mismo número de sensores, al entrenar y al usarlas. Proponen una forma de que una misma red acepte equipos con distinto número de sensores.",
+          objetivoExplica: [],
+
+          pasos: [
+            "<strong>Datos:</strong> EEG en reposo del Child Mind Institute (Alexander et al., 2017), de personas de 5 a 21 años. 129 electrodos a 500 Hz. Tras excluir grabaciones y equilibrar las clases, 1.788 personas.",
+            "<strong>Tarea:</strong> clasificar el sexo de la persona a partir del EEG. Es una tarea de prueba, elegida para evaluar el método.",
+            "<strong>Señal:</strong> se saltan los primeros 30 s de cada grabación y usan una ventana de 10 s por persona.",
+            "<strong>Preprocesado:</strong> rechazo de canales malos, eliminación del ruido de la red eléctrica (Zapline), filtro paso banda de 1 a 45 Hz y referencia media.",
+            "<strong>Red:</strong> una red Inception (basada en InceptionTime).",
+            "<strong>Prueba:</strong> entrenan con 129 sensores y examinan con versiones de 32, 65 y 129 sensores, con las mismas posiciones. Los sensores que faltan se rellenan con ceros, se interpolan con splines esféricos (Perrin et al., 1989) o se agrupan por regiones (RBP).",
+            "<strong>Evaluación:</strong> validación cruzada de 5 pliegues; miden el área bajo la curva ROC (AUC)."
+          ],
+          pasosExplica: [],
+
+          resultadosIntro: "AUC media (%) de los 5 pliegues. La red siempre se entrenó con 129 sensores; solo cambia el número de sensores en el examen.",
+          tablas: [
+            {
+              titulo: "Sensores que faltan: tres formas de tratarlos",
+              primeraColumna: "Sensores en el examen",
+              columnas: ["RBP", "Interpolación esférica", "Ceros"],
+              destacar: 1,
+              filas: [
+                ["32", "93,34", "93,36", "76,82"],
+                ["65", "93,66", "93,50", "85,58"],
+                ["129", "94,68", "93,86", "91,92"]
+              ]
+            }
+          ],
+          resultadosExplica: [],
+
+          lectura: [
+            "Con 32 de 129 sensores, interpolar mantiene el resultado (93,4 %) y rellenar con ceros lo hunde (76,8 %).",
+            "Cuantos menos sensores, más pierde el relleno con ceros.",
+            "Su método RBP rinde igual que la interpolación. Los autores desaconsejan rellenar con ceros."
+          ],
+
+          comparacion: [
+            ["Objetivo", "Que una misma red acepte distinto número de sensores", "Qué sensores y cuántos para un wearable de imaginación motora"],
+            ["Datos", "Child Mind Institute, 1.788 personas, EEG en reposo", "PhysioNet, 105 personas, imaginación motora"],
+            ["Tarea", "Sexo de la persona", "Mano izquierda frente a derecha"],
+            ["Red", "Inception", "EEGNet-8,2"],
+            ["Sensores que faltan", "Ceros, interpolación esférica y RBP, sin reentrenar", "(b) ceros y (c1) interpolación sin reentrenar; (c2) interpolación reentrenando; (d) red solo con los electrodos elegidos"],
+            ["Menor número de sensores probado", "32 de 129", "8 de 64"],
+            ["Evaluación", "5 pliegues, AUC", "4 pliegues por personas, acierto, y Wilcoxon por persona"],
+            ["Control de los ojos", "No se menciona", "Sí: limpieza con ICA y controles C1 y C2"]
+          ],
+          comparacionExplica: [],
+
+          meAporta: [
+            "Es el antecedente directo de mis condiciones (b) y (c1): una red entrenada con todos los sensores y examinada con menos, sin reentrenar.",
+            "Anticipa lo que puede pasar en mi TFG: rellenar con ceros cae mucho y la interpolación aguanta.",
+            "Respalda usar el relleno con ceros solo como referencia, no como método.",
+            "Mi TFG llega a topologías mucho más reducidas: ellos no bajan de 32 sensores; yo llego a 8, donde interpolar obliga a extrapolar en la frente y la nuca."
+          ],
+
+          limitaciones: [
+            "Un solo conjunto de datos y una sola tarea, de poca utilidad clínica, como reconocen los autores.",
+            "Un solo modelo (Inception).",
+            "No prueban con muy pocos sensores (por ejemplo, 19 o 25).",
+            "La tarea es EEG en reposo, no imaginación motora: no se sabe si el resultado se mantiene con patrones tan localizados como los de la zona motora.",
+            "No mencionan el control de los artefactos oculares."
+          ],
+
+          defensa: [
+            "Tveitstøl y colaboradores muestran que, con 32 de 129 sensores, interpolar con splines esféricos mantiene el rendimiento y rellenar con ceros lo hunde. Mi TFG comprueba si eso se cumple en imaginación motora y con topologías mucho más reducidas."
+          ],
+
+          cita: "T. Tveitstøl, M. Tveter, A. S. Pérez T., C. Hatlestad-Hall, A. Yazidi, H. L. Hammer e I. R. J. Hebold Haraldsen, \"Introducing Region Based Pooling for handling a varied number of EEG channels for deep learning models\", Frontiers in Neuroinformatics, vol. 17, 1272791, 2024. DOI: 10.3389/fninf.2023.1272791."
+        }
       },
       {
         id: "tuimebay-2026",
@@ -1317,6 +1396,28 @@
         tipo: "Artículo",
         frase: "Dónde aparecen los ritmos mu y beta durante la imaginación motora. Es del laboratorio que grabó los datos de PhysioNet.",
         etiquetas: ["ritmos mu y beta", "PhysioNet"],
+        estado: "proximamente",
+        controlOjos: ""
+      },
+      {
+        id: "plochl-2012",
+        titulo: "EEG y eye-tracker para separar los artefactos oculares",
+        autores: "Plöchl et al.",
+        anio: 2012,
+        tipo: "Artículo",
+        frase: "Registran a la vez EEG de 64 canales y movimientos oculares para caracterizar los artefactos de los ojos y corregirlos con ICA.",
+        etiquetas: ["movimientos oculares", "ICA", "eye-tracker"],
+        estado: "proximamente",
+        controlOjos: ""
+      },
+      {
+        id: "dimigen-2020",
+        titulo: "Optimizar el ICA para quitar los artefactos oculares",
+        autores: "Dimigen",
+        anio: 2020,
+        tipo: "Artículo",
+        frase: "Cómo ajustar el ICA para que quite bien los artefactos oculares, incluido el potencial en espiga de la sacada.",
+        etiquetas: ["movimientos oculares", "ICA", "eye-tracker"],
         estado: "proximamente",
         controlOjos: ""
       }
